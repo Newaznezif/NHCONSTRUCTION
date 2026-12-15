@@ -49,7 +49,7 @@ function InteractiveModel() {
     camera.position.set(30, 23, 32)
     let renderer
     try {
-      renderer = new THREE.WebGLRenderer({antialias:true, alpha:false})
+      renderer = new THREE.WebGLRenderer({antialias:false, alpha:false, powerPreference:'default', failIfMajorPerformanceCaveat:false, depth:true, stencil:false, preserveDrawingBuffer:false})
     } catch (error) {
       console.error('NC Construction 3D preview unavailable:', error)
       const fallback = document.createElement('div')
