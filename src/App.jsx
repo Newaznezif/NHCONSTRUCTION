@@ -42,6 +42,7 @@ function InteractiveModel() {
   useEffect(() => {
     const host = mountRef.current
     if (!host) return
+    const isMobile = window.matchMedia('(max-width: 900px)').matches || (navigator.maxTouchPoints || 0) > 0
     const scene = new THREE.Scene()
     scene.background = new THREE.Color(0xe9eee9)
     scene.fog = new THREE.Fog(0xe9eee9, 42, 100)
@@ -154,28 +155,28 @@ function InteractiveModel() {
     }
     let renderer
     try {
-      renderer = new THREE.WebGLRenderer({antialias:false, alpha:false, powerPreference:'default', failIfMajorPerformanceCaveat:false, depth:true, stencil:false, preserveDrawingBuffer:false})
+      renderer = new THREE.WebGLRenderer({antialias:false, alpha:false, powerPreference:isMobile?'low-power':'high-performance', failIfMajorPerformanceCaveat:false, depth:true, stencil:false, preserveDrawingBuffer:false})
     } catch (error) {
       renderFallback(error)
       return () => { if (host.closest('.walkthrough-shell')) host.closest('.walkthrough-shell').classList.remove('webgl-fallback-active'); host.innerHTML = '' }
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-    renderer.setSize(host.clientWidth, host.clientHeight)
-    renderer.shadowMap.enabled = true
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2))
+    renderer.setSize(Math.max(1, host.clientWidth), Math.max(1, host.clientHeight))
+    renderer.shadowMap.enabled = !isMobile
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.15
     host.appendChild(renderer.domElement)
     const hemi = new THREE.HemisphereLight(0xffffff,0x66705f,2.1); scene.add(hemi)
-    const sun = new THREE.DirectionalLight(0xfff2d9,3.1); sun.position.set(20,35,15); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); scene.add(sun)
+    const sun = new THREE.DirectionalLight(0xfff2d9, isMobile ? 2.3 : 3.1); sun.position.set(20,35,15); sun.castShadow=!isMobile; if(!isMobile) sun.shadow.mapSize.set(2048,2048); scene.add(sun)
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({color:0xcbd3c6,roughness:1})); ground.rotation.x=-Math.PI/2; ground.position.y=-.12; ground.receiveShadow=true; scene.add(ground)
     const building = new THREE.Group(); scene.add(building)
     const mats = {
       concrete:new THREE.MeshStandardMaterial({color:0xd8d9d1,roughness:.86}),
       wall:new THREE.MeshStandardMaterial({color:0xf0eee5,roughness:.9}),
       dark:new THREE.MeshStandardMaterial({color:0x34463e,roughness:.65}),
-      glass:new THREE.MeshPhysicalMaterial({color:0x8fb7b8,metalness:.25,roughness:.13,transparent:true,opacity:.42,transmission:.12}),
+      glass:isMobile ? new THREE.MeshStandardMaterial({color:0x8fb7b8,metalness:.12,roughness:.35,transparent:true,opacity:.48}) : new THREE.MeshPhysicalMaterial({color:0x8fb7b8,metalness:.25,roughness:.13,transparent:true,opacity:.42,transmission:.12}),
       wood:new THREE.MeshStandardMaterial({color:0x9a7653,roughness:.72}),
       floor:new THREE.MeshStandardMaterial({color:0xb8b8a9,roughness:.9}),
       green:new THREE.MeshStandardMaterial({color:0x82964b,roughness:.8})
@@ -217,7 +218,7 @@ function InteractiveModel() {
       box(building,.2,2.9,3.4,1.4,roomY,-6.1,mats.dark)
       // Interior finish details: ceiling lights and selected furniture.
       for(const x of [-8,0,8]) for(const z of [-5,5]) {
-        const light=new THREE.PointLight(0xffe8c2,8,7); light.position.set(x,y+3.1,z); building.add(light)
+        if(!isMobile){const light=new THREE.PointLight(0xffe8c2,8,7); light.position.set(x,y+3.1,z); building.add(light)}
         box(building,1.5,.06,.16,x,y+3.32,z,mats.concrete,false)
       }
       if(f===0){
@@ -321,29 +322,41 @@ function InteractiveModel() {
     const keys={}
     const onKeyDown=e=>{keys[e.code]=true}; const onKeyUp=e=>{keys[e.code]=false}
     const onLock=()=>setLocked(true); const onUnlock=()=>setLocked(false)
+    let touchLookId=null, lastTouchX=0, lastTouchY=0
+    const onTouchLookStart=e=>{if(!isMobile||activeMode!=='interior'||e.pointerType!=='touch')return;touchLookId=e.pointerId;lastTouchX=e.clientX;lastTouchY=e.clientY;renderer.domElement.setPointerCapture?.(e.pointerId)}
+    const onTouchLookMove=e=>{if(touchLookId!==e.pointerId||activeMode!=='interior')return;const dx=e.clientX-lastTouchX,dy=e.clientY-lastTouchY;lastTouchX=e.clientX;lastTouchY=e.clientY;camera.rotation.order='YXZ';camera.rotation.y-=dx*.004;camera.rotation.x=THREE.MathUtils.clamp(camera.rotation.x-dy*.004,-1.2,1.2)}
+    const onTouchLookEnd=e=>{if(touchLookId===e.pointerId)touchLookId=null}
+    renderer.domElement.addEventListener('pointerdown',onTouchLookStart)
+    renderer.domElement.addEventListener('pointermove',onTouchLookMove)
+    renderer.domElement.addEventListener('pointerup',onTouchLookEnd)
+    renderer.domElement.addEventListener('pointercancel',onTouchLookEnd)
     window.addEventListener('keydown',onKeyDown); window.addEventListener('keyup',onKeyUp); pointer.addEventListener('lock',onLock); pointer.addEventListener('unlock',onUnlock)
     let activeMode='exterior', activeFloor=1
     const enter=(f=1)=>{activeMode='interior';activeFloor=f;orbit.enabled=false;pointer.unlock();camera.position.set(-7, (f-1)*floorHeight+1.65, 5);camera.lookAt(-7,(f-1)*floorHeight+1.65,-2)}
     const exit=()=>{activeMode='exterior';pointer.unlock();orbit.enabled=true;camera.position.set(30,23,32);orbit.target.set(0,6,0);orbit.update()}
     const teleport=(x,z)=>{camera.position.set(x,(activeFloor-1)*floorHeight+1.65,z);camera.lookAt(x, (activeFloor-1)*floorHeight+1.65,z-3)}
-    engineRef.current={enter,exit,teleport,renderer,scene,camera,orbit,pointer}
+    engineRef.current={enter,exit,teleport,renderer,scene,camera,orbit,pointer,setMove:(code,active)=>{keys[code]=active}}
     let frame
-    const tick=()=>{frame=requestAnimationFrame(tick);animateContext(performance.now());if(activeMode==='exterior')orbit.update();else{const speed=.12;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);if(forward||side){const dir=new THREE.Vector3();camera.getWorldDirection(dir);dir.y=0;dir.normalize();const right=new THREE.Vector3().crossVectors(dir,camera.up).negate();camera.position.addScaledVector(dir,forward*speed);camera.position.addScaledVector(right,side*speed);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-10.8,10.8);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-7.8,7.8)}camera.position.y=(activeFloor-1)*floorHeight+1.65}renderer.render(scene,camera)}
+    const tick=()=>{frame=requestAnimationFrame(tick);animateContext(performance.now());if(activeMode==='exterior')orbit.update();else{const speed=isMobile?.075:.12;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);if(forward||side){const dir=new THREE.Vector3();camera.getWorldDirection(dir);dir.y=0;dir.normalize();const right=new THREE.Vector3().crossVectors(dir,camera.up).negate();camera.position.addScaledVector(dir,forward*speed);camera.position.addScaledVector(right,side*speed);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-10.8,10.8);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-7.8,7.8)}camera.position.y=(activeFloor-1)*floorHeight+1.65}renderer.render(scene,camera)}
     tick()
-    const resize=()=>{if(!host.isConnected)return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
+    const onContextLost=e=>{e.preventDefault();cancelAnimationFrame(frame);renderFallback(new Error('WebGL context lost'))}
+    renderer.domElement.addEventListener('webglcontextlost',onContextLost,false)
+    const resize=()=>{if(!host.isConnected)return;const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isMobile?1.25:2));renderer.setSize(w,h)}
     const observer=new ResizeObserver(resize);observer.observe(host)
-    return ()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('keydown',onKeyDown);window.removeEventListener('keyup',onKeyUp);pointer.removeEventListener('lock',onLock);pointer.removeEventListener('unlock',onUnlock);orbit.dispose();renderer.dispose();if(renderer.domElement.parentNode===host)host.removeChild(renderer.domElement);scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});engineRef.current=null}
+    return ()=>{cancelAnimationFrame(frame);observer.disconnect();renderer.domElement.removeEventListener('webglcontextlost',onContextLost);renderer.domElement.removeEventListener('pointerdown',onTouchLookStart);renderer.domElement.removeEventListener('pointermove',onTouchLookMove);renderer.domElement.removeEventListener('pointerup',onTouchLookEnd);renderer.domElement.removeEventListener('pointercancel',onTouchLookEnd);window.removeEventListener('keydown',onKeyDown);window.removeEventListener('keyup',onKeyUp);pointer.removeEventListener('lock',onLock);pointer.removeEventListener('unlock',onUnlock);orbit.dispose();renderer.dispose();if(renderer.domElement.parentNode===host)host.removeChild(renderer.domElement);scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});engineRef.current=null}
   },[])
   const goInside=()=>{setMode('interior');engineRef.current?.enter(floor)}
   const goOutside=()=>{setMode('exterior');engineRef.current?.exit()}
   const chooseFloor=f=>{setFloor(f);setRoom(roomMap[f][0].name);if(mode==='interior')engineRef.current?.enter(f)}
   const chooseRoom=r=>{setRoom(r.name);engineRef.current?.teleport(r.x,r.z)}
+  const startMove=code=>event=>{event.preventDefault();engineRef.current?.setMove(code,true)}
+  const stopMove=code=>event=>{event.preventDefault();engineRef.current?.setMove(code,false)}
   return <section className="model-section section-pad" aria-label="Interactive 3D building walkthrough">
     <div className="wrap">
       <div className="model-heading"><div><div className="eyebrow"><span/> IMMERSIVE 3D EXPERIENCE</div><h2>Step inside.<br/><em>Explore every floor.</em></h2></div><p>Explore an original, illustrative four-storey commercial building. Rotate the exterior, enter the interior, and navigate its rooms and shared spaces.</p></div>
       <div className="walkthrough-shell">
         <div className="walkthrough-toolbar"><div className="walkthrough-tabs"><button className={mode==='exterior'?'active':''} onClick={goOutside}>Exterior view</button><button className={mode==='interior'?'active':''} onClick={goInside}>Enter building</button></div><div className="walkthrough-status">{mode==='exterior'?'ORBIT · DRAG TO ROTATE':'INTERIOR · FIRST-PERSON VIEW'}</div></div>
-        <div className="walkthrough-canvas" ref={mountRef}><div className="walkthrough-overlay">{mode==='exterior'?'Drag to orbit · Scroll to zoom':'Click inside to look around · WASD / arrow keys to walk'}</div>{mode==='interior'&&<button className="walkthrough-look" onClick={()=>engineRef.current?.pointer.lock()}>Enable 360° look</button>}</div>
+        <div className="walkthrough-canvas" ref={mountRef}><div className="walkthrough-overlay">{mode==='exterior'?'Drag to rotate · Pinch or scroll to zoom':'Drag to look · Use movement controls or WASD'}</div>{mode==='interior'&&<><button className="walkthrough-look" onClick={()=>engineRef.current?.pointer.lock()}>Enable 360° look</button><div className="touch-walk-controls" aria-label="Touch movement controls"><button type="button" aria-label="Move forward" onPointerDown={startMove('KeyW')} onPointerUp={stopMove('KeyW')} onPointerLeave={stopMove('KeyW')} onPointerCancel={stopMove('KeyW')}>↑</button><div><button type="button" aria-label="Move left" onPointerDown={startMove('KeyA')} onPointerUp={stopMove('KeyA')} onPointerLeave={stopMove('KeyA')} onPointerCancel={stopMove('KeyA')}>←</button><button type="button" aria-label="Move backward" onPointerDown={startMove('KeyS')} onPointerUp={stopMove('KeyS')} onPointerLeave={stopMove('KeyS')} onPointerCancel={stopMove('KeyS')}>↓</button><button type="button" aria-label="Move right" onPointerDown={startMove('KeyD')} onPointerUp={stopMove('KeyD')} onPointerLeave={stopMove('KeyD')} onPointerCancel={stopMove('KeyD')}>→</button></div></div></>}</div>
         <div className="walkthrough-controls"><div className="floor-picker"><span>SELECT FLOOR</span>{[1,2,3,4].map(f=><button key={f} className={floor===f?'selected':''} onClick={()=>chooseFloor(f)}>0{f}</button>)}</div><div className="room-picker"><span>EXPLORE ROOMS · FLOOR {floor}</span><div>{roomMap[floor].map(r=><button key={r.name} className={room===r.name?'selected':''} onClick={()=>{if(mode==='exterior')goInside();chooseRoom(r)}}>{r.name}</button>)}</div></div><button className="walkthrough-exit" onClick={mode==='exterior'?goInside:goOutside}>{mode==='exterior'?'Enter walkthrough':'Back outside'} <ArrowUpRight size={15}/></button></div>
       </div>
       <p className="walkthrough-disclaimer">Illustrative architectural concept created for website demonstration. It is not an as-built model or a representation of an approved NC Construction project. Room layouts and dimensions are indicative.</p>
