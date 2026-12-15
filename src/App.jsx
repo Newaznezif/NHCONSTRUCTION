@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { ArrowUpRight, ArrowRight, Menu, X, Building2, HardHat, Ruler, ShieldCheck, MapPin, Phone, Mail, Clock3, CheckCircle2, Droplets, Truck, GraduationCap, Leaf, FileText, Users, BriefcaseBusiness } from 'lucide-react'
 
 const services = [
@@ -20,6 +20,48 @@ const values = [
   { title: 'Safety First', desc: 'Every worker, engineer and visitor deserves a safe workplace. We make occupational health and safety a priority.' },
   { title: 'Local Empowerment', desc: 'We invest in Jimma’s workforce through local hiring, skills development and responsible sourcing.' },
 ]
+
+
+function InteractiveModel() {
+  const [floors, setFloors] = useState(6)
+  const [rotation, setRotation] = useState({ x: -8, y: -28 })
+  const drag = useRef(null)
+  const startDrag = (e) => {
+    drag.current = { x: e.clientX, y: e.clientY, rotation }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const moveDrag = (e) => {
+    if (!drag.current) return
+    const dx = e.clientX - drag.current.x
+    const dy = e.clientY - drag.current.y
+    setRotation({ x: Math.max(-25, Math.min(18, drag.current.rotation.x - dy * 0.35)), y: drag.current.rotation.y + dx * 0.55 })
+  }
+  const stopDrag = () => { drag.current = null }
+  return <section className="model-section section-pad" aria-label="Interactive 3D building model">
+    <div className="wrap model-layout">
+      <div className="model-copy">
+        <div className="eyebrow"><span /> INTERACTIVE BUILDING MODEL</div>
+        <h2>See the structure<br/><em>from every angle.</em></h2>
+        <p>Explore a conceptual commercial building model inspired by the scale of our construction work. Drag to rotate the structure, or change the number of floors to explore different building configurations.</p>
+        <label className="floor-control">BUILDING HEIGHT <strong>{floors} FLOORS</strong><input type="range" min="3" max="9" value={floors} onChange={e => setFloors(Number(e.target.value))}/><span><small>3 floors</small><small>9 floors</small></span></label>
+        <button className="model-reset" onClick={() => setRotation({ x: -8, y: -28 })}>Reset view <ArrowUpRight size={15}/></button>
+      </div>
+      <div className="model-stage" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag} role="img" aria-label={floors + '-storey conceptual 3D building. Drag to rotate.'}>
+        <div className="model-hint"><span>↔</span> DRAG TO ROTATE</div>
+        <div className="model-ground"></div>
+        <div className="model-rotator" style={{ transform: 'rotateX(' + rotation.x + 'deg) rotateY(' + rotation.y + 'deg)' }}>
+          <div className="model-building" style={{ height: (floors * 31) + 'px' }}>
+            <div className="model-front"><div className="model-roofline"></div>{Array.from({length:floors},(_,i)=><div className="model-floor" key={i}><i/><i/><i/><i/></div>)}<div className="model-entry"><i/><i/></div></div>
+            <div className="model-side">{Array.from({length:floors},(_,i)=><div className="model-side-floor" key={i}><i/><i/></div>)}</div>
+            <div className="model-roof"></div>
+          </div>
+          <div className="model-base"></div>
+        </div>
+        <div className="model-ground-label">NC / CONCEPTUAL STRUCTURE</div>
+      </div>
+    </div>
+  </section>
+}
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -68,6 +110,8 @@ function App() {
 
       <section className="services section-pad" id="services"><div className="wrap"><div className="section-heading"><div><div className="eyebrow"><span /> OUR CAPABILITIES</div><h2>Infrastructure for<br /><em>everyday progress.</em></h2></div><p>From buildings and roads to water systems and structural upgrades, our capabilities support essential places and services.</p></div><div className="service-grid">{services.map(s => <article className="service-card" key={s.n}><div className="service-top"><span>{s.n}</span><s.icon size={25} strokeWidth={1.5} /></div><h3>{s.title}</h3><p>{s.desc}</p><a href="#contact" aria-label={'Enquire about ' + s.title}><ArrowUpRight size={20} /></a></article>)}</div></div></section>
 
+      <InteractiveModel />
+
       <section className="project-section section-pad" id="projects"><div className="wrap"><div className="section-heading project-heading"><div><div className="eyebrow light"><span /> OUR PROJECTS</div><h2>Work that makes<br /><em>a lasting difference.</em></h2></div><p>We measure success by the durability of our structures and the positive impact they bring to daily life in Jimma and across the region.</p></div><div className="project-list">{projects.map(p => <article className="case-study" key={p.n}><div className="case-image" style={{backgroundImage:'url(' + p.image + ')'}}><span>{p.n}</span></div><div className="case-content"><span className="case-category">{p.category}</span><h3>{p.title}</h3><div className="case-meta"><span><MapPin size={13}/>{p.location}</span><span><CheckCircle2 size={13}/>{p.status}</span></div><p>{p.detail}</p><small>Client: {p.client}</small></div></article>)}</div><p className="portfolio-note">Project information is presented as supplied by NC Construction. Photography is illustrative and should be replaced with approved project photographs before final publication.</p></div></section>
 
       <section className="leadership section-pad"><div className="wrap leadership-grid"><div className="leadership-visual"><img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=85" alt="Construction team working on a building site"/><div className="image-caption"><span>TECHNICAL CAPACITY</span><b>Local expertise.<br/>Professional delivery.</b></div></div><div className="leadership-copy"><div className="eyebrow"><span/> LEADERSHIP & CAPACITY</div><h2>Experience that<br/><em>moves projects forward.</em></h2><p>Operations at NC Construction are led by civil engineers, project managers, quantity surveyors and site supervisors with over a decade of field experience across diverse terrains and project scales.</p><p>Supported by an owned fleet of earthmoving machinery, concrete mixers and transport vehicles, the company maintains operational control from groundbreaking to final handover.</p><div className="capacity-points"><span><Truck/> Construction equipment & transport</span><span><Users/> Engineering and site teams</span><span><Ruler/> Project planning & supervision</span></div></div></div></section>
@@ -78,7 +122,7 @@ function App() {
 
       <section className="opportunities section-pad"><div className="wrap opportunity-grid"><article><div className="eyebrow"><span/> SUPPLIERS & SUBCONTRACTORS</div><h2>Let's build<br/><em>strong partnerships.</em></h2><p>We welcome qualified material suppliers, equipment lessors and specialized subcontractors to register in our vendor database. Please send your company profile, valid trade license and tax clearance.</p><a className="button button-dark" href="mailto:procurement@ncconstruction.et">Contact procurement <ArrowUpRight size={17}/></a></article><article><div className="eyebrow"><span/> CAREERS AT NC</div><h2>Build your<br/><em>career with us.</em></h2><p>Join a team where your engineering skills help build community landmarks. We recruit civil engineers, site supervisors, quantity surveyors, heavy machinery operators and safety officers.</p><a className="button button-dark" href="mailto:careers@ncconstruction.et">Send your CV <ArrowUpRight size={17}/></a></article></div></section>
 
-      <section className="contact section-pad" id="contact"><div className="wrap contact-grid"><div className="contact-copy"><div className="eyebrow light"><span/> CONTACT NC CONSTRUCTION</div><h2>Let's build<br/>what comes <em>next.</em></h2><p>Contact our Jimma head office for project enquiries, tenders, partnerships and general information.</p><div className="contact-details"><div><MapPin/><span><small>HEAD OFFICE</small><b>Bole Road, Near Jimma City Commercial Center, 3rd Floor, Jimma, Oromia, Ethiopia</b></span></div><div><Phone/><span><small>PHONE</small><b>+251 47 111 4820 / +251 91 780 4512</b></span></div><div><Mail/><span><small>GENERAL INQUIRIES</small><b>info@ncconstruction.et</b></span></div><div><Clock3/><span><small>WORKING HOURS</small><b>Monday – Saturday, 8:00 AM – 5:30 PM</b></span></div></div></div>
+      <section className="contact section-pad" id="contact"><div className="wrap contact-grid"><div className="contact-copy"><div className="eyebrow light"><span/> CONTACT NC CONSTRUCTION</div><h2>Let's build<br/>what comes <em>next.</em></h2><p>Contact our Jimma head office for project enquiries, tenders, partnerships and general information.</p><div className="contact-details"><div><MapPin/><span><small>HEAD OFFICE</small><b>Near Jimma City Commercial Center, 3rd Floor, Jimma, Oromia, Ethiopia</b></span></div><div><Phone/><span><small>PHONE</small><b>+251 47 111 4820 / +251 91 780 4512</b></span></div><div><Mail/><span><small>GENERAL INQUIRIES</small><b>info@ncconstruction.et</b></span></div><div><Clock3/><span><small>WORKING HOURS</small><b>Monday – Saturday, 8:00 AM – 5:30 PM</b></span></div></div></div>
         <form className="contact-form" onSubmit={submit}><div className="form-heading"><span>PROJECT ENQUIRY</span><small>Fields marked * are required</small></div><div className="form-row"><label>Your name *<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Full name"/></label><label>Email address *<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@example.com"/></label></div><div className="form-row"><label>Phone number<input value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="+251 ..."/></label><label>I'm interested in<select value={form.service} onChange={e=>setForm({...form,service:e.target.value})}><option>Building construction</option><option>Civil & road infrastructure</option><option>Water & sanitation</option><option>Renovation & structural upgrades</option><option>Tenders & partnerships</option><option>Careers</option><option>Other</option></select></label></div><label>Tell us about your enquiry *<textarea required rows="4" value={form.message} onChange={e=>setForm({...form,message:e.target.value})} placeholder="Share a few details about your project or enquiry..."/></label><button className="button button-lime form-submit" type="submit">Send enquiry <ArrowUpRight size={17}/></button>{sent&&<p className="form-feedback">Your email application should open with your enquiry. If it does not, email info@ncconstruction.et directly.</p>}<small className="form-privacy">Your information is used to respond to your enquiry.</small></form>
       </div></section>
     </main>
