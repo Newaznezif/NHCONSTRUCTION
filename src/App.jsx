@@ -124,6 +124,87 @@ function InteractiveModel() {
     for(let x=-3;x<=3;x+=3) box(building,.12,2.8,.12,x,1.4,9.2,mats.dark)
     // Landscape planters and approach path.
     for(const x of [-16,16]) {box(building,3,.65,3,x,.3,2,mats.green); for(const dx of [-.7,0,.7]){const tree=new THREE.Mesh(new THREE.SphereGeometry(.7,12,10),new THREE.MeshStandardMaterial({color:0x68865b}));tree.position.set(x+dx,1.4,2);building.add(tree)}}
+    // Full compound context: paved access road, sidewalks, parking, boundary wall and gate.
+    const world = new THREE.Group(); scene.add(world)
+    const asphalt=new THREE.MeshStandardMaterial({color:0x343b3d,roughness:.96})
+    const concreteWalk=new THREE.MeshStandardMaterial({color:0xb7b9b1,roughness:.95})
+    const curbMat=new THREE.MeshStandardMaterial({color:0x777d78,roughness:1})
+    const lineMat=new THREE.MeshStandardMaterial({color:0xe9e6d8,roughness:.9})
+    const metal=new THREE.MeshStandardMaterial({color:0x293a34,metalness:.65,roughness:.4})
+    const road=box(world,110,.12,10,0,-.015,25,asphalt,false)
+    // Road shoulders, raised kerbs and pedestrian sidewalks.
+    box(world,110,.18,1,0,.03,19.4,curbMat,false); box(world,110,.18,1,0,.03,30.6,curbMat,false)
+    box(world,110,.16,5.2,0,.04,16.3,concreteWalk,false)
+    box(world,110,.16,5.2,0,.04,33.7,concreteWalk,false)
+    for(let x=-52;x<=52;x+=8) box(world,4,.025,.16,x,.065,25,lineMat,false)
+    // Zebra crossing at the main entrance.
+    for(let x=-4.5;x<=4.5;x+=1.5) box(world,.82,.025,4.8,x,.075,25, lineMat,false)
+    // Driveway apron, accessible pedestrian route and parking bays.
+    box(world,13,.12,9,0,.015,12.8,concreteWalk,false)
+    box(world,3.2,.025,8,-9,.09,12.6,lineMat,false); box(world,3.2,.025,8,9,.09,12.6,lineMat,false)
+    for(let x of [-10,-6,6,10]) box(world,.08,.025,8,x,.095,12.6,lineMat,false)
+    // Boundary wall and railings around the landscaped compound.
+    for(let x=-34;x<=34;x+=2.4){
+      if(Math.abs(x)>6){box(world,.18,1.25,.18,x,.62,35.5,metal);box(world,2.4,.12,.12,x+1.2,1.12,35.5,metal,false)}
+      box(world,.18,1.25,.18,x,.62,-25,metal)
+      box(world,.12,1.25,.18,-34,.62,x*.72,metal);box(world,.12,1.25,.18,34,.62,x*.72,metal)
+    }
+    // Gate piers, sliding gate leaves and security booth.
+    for(const x of [-6,6]){box(world,.75,3,.75,x,1.5,35.5,mats.dark);box(world,.95,.28,.95,x,3.05,35.5,mats.concrete)}
+    for(let x=-5.3;x<=5.3;x+=.55){box(world,.09,2.2,.12,x,1.25,35.5,metal)}
+    box(world,4.5,2.7,3,-11,1.35,33.2,mats.wall);box(world,4.7,.15,3.2,-11,2.78,33.2,mats.dark)
+    box(world,2.1,1.1,.08,-11,1.75,31.65,mats.glass,false)
+    // Compound lighting poles with warm luminaires.
+    for(const x of [-25,-15,15,25]){box(world,.16,6,.16,x,3,18,metal);box(world,.9,.12,.35,x,6,18,mats.dark);const lamp=new THREE.PointLight(0xffe4b4,1.5,11);lamp.position.set(x,5.8,18);world.add(lamp)}
+    // Trees, clipped hedges and planted beds.
+    const treeMat=new THREE.MeshStandardMaterial({color:0x55764c,roughness:1})
+    const trunkMat=new THREE.MeshStandardMaterial({color:0x72543a,roughness:1})
+    for(const [x,z] of [[-25,8],[-20,8],[20,8],[25,8],[-28,29],[28,29],[-29,-18],[29,-18],[-17,-17],[17,-17]]){
+      box(world,1.1,.45,2.4,x,.22,z,mats.green,false)
+      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.23,2.3,8),trunkMat);trunk.position.set(x,1.45,z);trunk.castShadow=true;world.add(trunk)
+      const crown=new THREE.Mesh(new THREE.SphereGeometry(1.35,14,12),treeMat);crown.position.set(x,3.1,z);crown.scale.set(1,1.15,1);crown.castShadow=true;world.add(crown)
+    }
+    // Low landscape edging and entrance signage.
+    box(world,12,.7,.45,0,.35,14.5,mats.dark);box(world,9,.08,.48,0,.76,14.5,mats.concrete)
+    // Pedestrian figures assembled from articulated primitives; their limbs animate while walking.
+    const people=[]
+    const skinMats=[0x8b5e43,0x6d4938,0xa87350,0x9a684c].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.85}))
+    const clothing=[0x405d79,0x9b6b36,0x5c6d50,0x7a4f55,0x343f48].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9}))
+    const makePerson=(x,z,scale,clothIndex,skinIndex,phase)=>{
+      const person=new THREE.Group();person.position.set(x,0,z);person.scale.setScalar(scale);world.add(person)
+      const skin=skinMats[skinIndex%skinMats.length], shirt=clothing[clothIndex%clothing.length]
+      const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.58,4,8),shirt);torso.position.y=1.15;person.add(torso)
+      const head=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),skin);head.position.y=1.72;person.add(head)
+      const hair=new THREE.Mesh(new THREE.SphereGeometry(.195,12,8,0,Math.PI*2,0,Math.PI*.55),new THREE.MeshStandardMaterial({color:0x252321,roughness:1}));hair.position.y=1.78;person.add(hair)
+      const arms=[],legs=[]
+      for(const side of [-1,1]){
+        const arm=new THREE.Group();arm.position.set(side*.29,1.38,0);person.add(arm)
+        const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.42,3,6),shirt);upper.position.y=-.25;arm.add(upper)
+        const hand=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),skin);hand.position.y=-.52;arm.add(hand);arms.push(arm)
+        const leg=new THREE.Group();leg.position.set(side*.13,.82,0);person.add(leg)
+        const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.38,3,7),new THREE.MeshStandardMaterial({color:0x333a3a,roughness:1}));thigh.position.y=-.25;leg.add(thigh)
+        const shoe=new THREE.Mesh(new THREE.BoxGeometry(.17,.1,.3),new THREE.MeshStandardMaterial({color:0x252727,roughness:.9}));shoe.position.set(0,-.5,.07);leg.add(shoe);legs.push(leg)
+      }
+      people.push({person,arms,legs,phase,origin:x,range:5.5,z,direction:clothIndex%2?1:-1})
+    }
+    makePerson(-13,17.3,.9,0,0,0);makePerson(-7,17.1,.86,1,1,1.2);makePerson(8,17.2,.92,2,2,2.1);makePerson(15,17.1,.84,3,3,3.4);makePerson(2,32.8,.86,4,1,.6);makePerson(-18,32.8,.9,1,0,2.8)
+    // Road vehicles with glass cabins, wheels and headlights.
+    const makeCar=(x,z,color,flip=false)=>{
+      const g=new THREE.Group();g.position.set(x,.08,z);g.rotation.y=flip?Math.PI:0;world.add(g)
+      const paint=new THREE.MeshStandardMaterial({color,metalness:.42,roughness:.34})
+      box(g,4.1,.72,1.85,0,.65,0,paint)
+      box(g,2.25,.82,1.58,-.15,1.38,0,mats.glass,false)
+      const wheelMat=new THREE.MeshStandardMaterial({color:0x171a1a,roughness:1})
+      for(const wx of [-1.35,1.35])for(const wz of [-.94,.94]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.18,16),wheelMat);w.rotation.z=Math.PI/2;w.position.set(wx,.38,wz);g.add(w)}
+      for(const xh of [-1.85,1.85])box(g,.12,.2,.5,xh,.68,.48,new THREE.MeshStandardMaterial({color:xh>0?0xffe5a3:0xb84a3d,emissive:xh>0?0x332000:0x220000}),false)
+      return g
+    }
+    const traffic=[makeCar(-19,23.4,0x526b77),makeCar(17,26.5,0x9b4f3f,true)]
+    // Site context animation: pedestrians walk the footpath; traffic moves slowly along the road.
+    const animateContext=(time)=>{
+      people.forEach(p=>{const t=time*.00042+p.phase;const x=p.origin+Math.sin(t)*p.range;p.person.position.x=x;p.person.rotation.y=Math.cos(t)*.18+(p.direction<0?Math.PI:0);const stride=Math.sin(t*5)*.48;p.legs[0].rotation.x=stride;p.legs[1].rotation.x=-stride;p.arms[0].rotation.x=-stride*.65;p.arms[1].rotation.x=stride*.65})
+      traffic[0].position.x=-19+((time*.004)%48);traffic[1].position.x=17-((time*.003)%48)
+    }
     const orbit=new OrbitControls(camera,renderer.domElement); orbit.enableDamping=true; orbit.target.set(0,6,0); orbit.maxPolarAngle=Math.PI*.49; orbit.minDistance=15; orbit.maxDistance=65
     const pointer=new PointerLockControls(camera,renderer.domElement)
     const keys={}
@@ -136,7 +217,7 @@ function InteractiveModel() {
     const teleport=(x,z)=>{camera.position.set(x,(activeFloor-1)*floorHeight+1.65,z);camera.lookAt(x, (activeFloor-1)*floorHeight+1.65,z-3)}
     engineRef.current={enter,exit,teleport,renderer,scene,camera,orbit,pointer}
     let frame
-    const tick=()=>{frame=requestAnimationFrame(tick);if(activeMode==='exterior')orbit.update();else{const speed=.12;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);if(forward||side){const dir=new THREE.Vector3();camera.getWorldDirection(dir);dir.y=0;dir.normalize();const right=new THREE.Vector3().crossVectors(dir,camera.up).negate();camera.position.addScaledVector(dir,forward*speed);camera.position.addScaledVector(right,side*speed);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-10.8,10.8);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-7.8,7.8)}camera.position.y=(activeFloor-1)*floorHeight+1.65}renderer.render(scene,camera)}
+    const tick=()=>{frame=requestAnimationFrame(tick);animateContext(performance.now());if(activeMode==='exterior')orbit.update();else{const speed=.12;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);if(forward||side){const dir=new THREE.Vector3();camera.getWorldDirection(dir);dir.y=0;dir.normalize();const right=new THREE.Vector3().crossVectors(dir,camera.up).negate();camera.position.addScaledVector(dir,forward*speed);camera.position.addScaledVector(right,side*speed);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-10.8,10.8);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-7.8,7.8)}camera.position.y=(activeFloor-1)*floorHeight+1.65}renderer.render(scene,camera)}
     tick()
     const resize=()=>{if(!host.isConnected)return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
     const observer=new ResizeObserver(resize);observer.observe(host)
