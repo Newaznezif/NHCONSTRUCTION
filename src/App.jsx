@@ -159,9 +159,9 @@ function InteractiveModel() {
       renderFallback(error)
       return () => { if (host.closest('.walkthrough-shell')) host.closest('.walkthrough-shell').classList.remove('webgl-fallback-active'); host.innerHTML = '' }
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.setSize(host.clientWidth, host.clientHeight)
-    renderer.shadowMap.enabled = false
+    renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping
