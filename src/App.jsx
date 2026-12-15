@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js'
-import { ArrowUpRight, ArrowRight, Menu, X, Building2, HardHat, Ruler, ShieldCheck, MapPin, Phone, Mail, Clock3, CheckCircle2, Droplets, Truck, GraduationCap, Leaf, FileText, Users, BriefcaseBusiness } from 'lucide-react'
+import { ArrowUpRight, ArrowRight, Menu, X, Sun, Moon, Building2, HardHat, Ruler, ShieldCheck, MapPin, Phone, Mail, Clock3, CheckCircle2, Droplets, Truck, GraduationCap, Leaf, FileText, Users, BriefcaseBusiness } from 'lucide-react'
 
 const services = [
   { n: '01', icon: Building2, title: 'Building Construction', desc: 'Commercial complexes, institutional facilities, educational campuses, healthcare centers and residential developments.' },
@@ -239,8 +239,19 @@ function InteractiveModel() {
     </div>
   </section>
 }
+const uiText = {
+  en: { home:'Home', about:'About', services:'Services', projects:'Projects', quality:'Quality & HSE', contact:'Contact', work:'Work with us', eyebrow:'JIMMA · OROMIA · ETHIOPIA', title:<>Building the<br/><em>foundations</em> of tomorrow.</>, intro:'NC Construction is a licensed general construction and civil engineering enterprise headquartered in Jimma, Ethiopia. We partner with public institutions, private developers and local communities to deliver durable infrastructure, modern commercial landmarks and sustainable public works.', explore:'Explore our projects', discover:'Discover NC', grade:'GRADE 3 LICENSED GENERAL CONTRACTOR', operating:'OPERATING ACROSS ETHIOPIA ↓' },
+  am: { home:'መነሻ', about:'ስለ እኛ', services:'አገልግሎቶች', projects:'ፕሮጀክቶች', quality:'ጥራት እና ደህንነት', contact:'ያግኙን', work:'አብረን እንስራ', eyebrow:'ጂማ · ኦሮሚያ · ኢትዮጵያ', title:<>የነገን<br/><em>መሠረት</em> እየገነባን።</>, intro:'NC Construction በጂማ፣ ኢትዮጵያ የሚገኝ ፈቃድ ያለው የግንባታና የሲቪል ምህንድስና ድርጅት ነው። ዘላቂ መሠረተ ልማትና ዘመናዊ ሕንፃዎችን ለማቅረብ ከተቋማት፣ ከግል ባለሀብቶችና ከማኅበረሰቦች ጋር እንሰራለን።', explore:'ፕሮጀክቶቻችንን ይመልከቱ', discover:'ስለ NC ይወቁ', grade:'ደረጃ 3 ፈቃድ ያለው አጠቃላይ ተቋራጭ', operating:'በመላው ኢትዮጵያ እንሰራለን ↓' },
+  om: { home:'Mana', about:'Waa’ee Keenya', services:'Tajaajiloota', projects:'Pirojektoota', quality:'Qulqullinaa fi HSE', contact:'Nu Qunnamaa', work:'Nu Waliin Hojjedhaa', eyebrow:'JIMMA · OROMIYAA · ITOOPHIYAA', title:<>Bu’uura<br/><em>boruu</em> ijaaraa jirra.</>, intro:'NC Construction dhaabbata ijaarsaa waliigalaa fi injinariingii siiviilii hayyama qabu yoo ta’u, Jimma, Itoophiyaa keessatti argama. Bu’uuraalee misoomaa turan, gamoowwan daldalaa ammayyaa fi hojiiwwan uummataa itti fufiinsa qaban dhiyeessuuf dhaabbilee, invastaroota dhuunfaa fi hawaasa waliin hojjenna.', explore:'Pirojektoota keenya ilaalaa', discover:'NC Beekaa', grade:'KONTRAAKTARA WALIIGALAA HAYYAMA SADARKAA 3', operating:'ITOOPHIYAA GUUTUU KEESSATTI HOJJENNA ↓' }
+}
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [language, setLanguage] = useState('en')
+  const [darkMode, setDarkMode] = useState(false)
+  const t = uiText[language]
+  useEffect(() => {
+    document.documentElement.dataset.theme = darkMode ? 'dark' : 'light'
+  }, [darkMode])
   const [form, setForm] = useState({ name: '', email: '', phone: '', service: 'Building construction', message: '' })
   const [sent, setSent] = useState(false)
   const closeMenu = () => setMenuOpen(false)
@@ -256,22 +267,28 @@ function App() {
     <div className="announcement"><span>NC CONSTRUCTION <i>•</i> JIMMA, ETHIOPIA</span><span className="announcement-right">Building the foundations of tomorrow</span></div>
     <header className="header">
       <a className="brand" href="#home" onClick={closeMenu} aria-label="NC Construction home"><span className="brand-mark"><span>NC</span><i /></span><span className="brand-copy"><b>NC<span>.</span></b><small>CONSTRUCTION</small></span></a>
-      <button className="mobile-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
+      <div className="header-tools">
+        <label className="language-control" aria-label="Choose language"><span>文</span><select value={language} onChange={e=>setLanguage(e.target.value)}><option value="en">EN</option><option value="am">አማ</option><option value="om">AF</option></select></label>
+        <button className="theme-toggle" onClick={()=>setDarkMode(v=>!v)} aria-label={darkMode?'Switch to light mode':'Switch to dark mode'} title={darkMode?'Light mode':'Dark mode'}>{darkMode?<Sun size={18}/>:<Moon size={18}/>}</button>
+        <button className="mobile-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
+      </div>
       <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
-        <a href="#home" onClick={closeMenu}>Home</a><a href="#about" onClick={closeMenu}>About</a><a href="#services" onClick={closeMenu}>Services</a><a href="#projects" onClick={closeMenu}>Projects</a><a href="#quality" onClick={closeMenu}>Quality & HSE</a><a href="#contact" onClick={closeMenu}>Contact</a><a className="nav-cta" href="#contact" onClick={closeMenu}>Work with us <ArrowUpRight size={16} /></a>
+        <a href="#home" onClick={closeMenu}>{t.home}</a><a href="#about" onClick={closeMenu}>{t.about}</a><a href="#services" onClick={closeMenu}>{t.services}</a><a href="#projects" onClick={closeMenu}>{t.projects}</a><a href="#quality" onClick={closeMenu}>{t.quality}</a><a href="#contact" onClick={closeMenu}>{t.contact}</a><a className="nav-cta" href="#contact" onClick={closeMenu}>{t.work} <ArrowUpRight size={16} /></a>
       </nav>
     </header>
 
     <main>
       <section className="hero" id="home">
-        <div className="hero-image" /><div className="hero-shade" />
+        <video className="hero-video" autoPlay muted loop playsInline preload="metadata" poster="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=2200&q=90" aria-label="Construction site time-lapse video">
+          <source src="https://videos.pexels.com/video-files/5372049/5372049-hd_1920_1080_25fps.mp4" type="video/mp4"/>
+        </video><div className="hero-shade" />
         <div className="hero-content wrap">
-          <div className="eyebrow light"><span /> JIMMA · OROMIA · ETHIOPIA</div>
-          <h1>Building the<br /><em>foundations</em> of tomorrow.</h1>
-          <p>NC Construction is a licensed general construction and civil engineering enterprise headquartered in Jimma, Ethiopia. We partner with public institutions, private developers and local communities to deliver durable infrastructure, modern commercial landmarks and sustainable public works.</p>
-          <div className="hero-actions"><a className="button button-lime" href="#projects">Explore our projects <ArrowUpRight size={17} /></a><a className="text-link light-link" href="#about">Discover NC <ArrowRight size={17} /></a></div>
+          <div className="eyebrow light"><span /> {t.eyebrow}</div>
+          <h1>{t.title}</h1>
+          <p>{t.intro}</p>
+          <div className="hero-actions"><a className="button button-lime" href="#projects">{t.explore} <ArrowUpRight size={17} /></a><a className="text-link light-link" href="#about">{t.discover} <ArrowRight size={17} /></a></div>
         </div>
-        <div className="hero-bottom wrap"><span>GRADE 3 LICENSED GENERAL CONTRACTOR</span><span>OPERATING ACROSS ETHIOPIA ↓</span></div>
+        <div className="hero-bottom wrap"><span>{t.grade}</span><span>{t.operating}</span></div>
         <div className="hero-stamp"><span>NC</span><small>BUILT IN<br />JIMMA</small></div>
       </section>
 
