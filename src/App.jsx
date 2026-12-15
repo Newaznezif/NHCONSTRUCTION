@@ -47,7 +47,17 @@ function InteractiveModel() {
     scene.fog = new THREE.Fog(0xe9eee9, 42, 100)
     const camera = new THREE.PerspectiveCamera(58, host.clientWidth / host.clientHeight, 0.1, 180)
     camera.position.set(30, 23, 32)
-    const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false})
+    let renderer
+    try {
+      renderer = new THREE.WebGLRenderer({antialias:true, alpha:false})
+    } catch (error) {
+      console.error('NC Construction 3D preview unavailable:', error)
+      const fallback = document.createElement('div')
+      fallback.textContent = 'The interactive 3D preview is unavailable in this browser. The rest of the website remains available.'
+      fallback.style.cssText = 'min-height:100%;display:grid;place-items:center;padding:32px;text-align:center;color:#34463e;font:600 14px/1.6 sans-serif;background:#e9eee9'
+      host.appendChild(fallback)
+      return () => { if (fallback.parentNode === host) host.removeChild(fallback) }
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.setSize(host.clientWidth, host.clientHeight)
     renderer.shadowMap.enabled = true
