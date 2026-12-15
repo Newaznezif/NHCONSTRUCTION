@@ -25,7 +25,8 @@ const values = [
 ]
 
 
-function InteractiveModel() {
+function InteractiveModel({ language = 'en' }) {
+  const tr = (phrase) => translateSite(language, phrase)
   const mountRef = useRef(null)
   const engineRef = useRef(null)
   const [mode, setMode] = useState('exterior')
@@ -354,13 +355,13 @@ function InteractiveModel() {
   const stopMove=code=>event=>{event.preventDefault();engineRef.current?.setMove(code,false)}
   return <section className="model-section section-pad" aria-label="Interactive 3D building walkthrough">
     <div className="wrap">
-      <div className="model-heading"><div><div className="eyebrow"><span/> IMMERSIVE 3D EXPERIENCE</div><h2>Step inside.<br/><em>Explore every floor.</em></h2></div><p>Explore an original, illustrative four-storey commercial building. Rotate the exterior, enter the interior, and navigate its rooms and shared spaces.</p></div>
+      <div className="model-heading"><div><div className="eyebrow"><span/> {tr('IMMERSIVE 3D EXPERIENCE')}</div><h2>{tr('Step inside.')}<br/><em>{tr('Explore every floor.')}</em></h2></div><p>{tr('Explore an original, illustrative four-storey commercial building. Rotate the exterior, enter the interior, and navigate its rooms and shared spaces.')}</p></div>
       <div className="walkthrough-shell">
-        <div className="walkthrough-toolbar"><div className="walkthrough-tabs"><button className={mode==='exterior'?'active':''} onClick={goOutside}>Exterior view</button><button className={mode==='interior'?'active':''} onClick={goInside}>Enter building</button></div><div className="walkthrough-status">{mode==='exterior'?'ORBIT · DRAG TO ROTATE':'INTERIOR · FIRST-PERSON VIEW'}</div></div>
-        <div className="walkthrough-canvas" ref={mountRef}><div className="walkthrough-overlay">{mode==='exterior'?'Drag to rotate · Pinch or scroll to zoom':'Drag to look · Use movement controls or WASD'}</div>{mode==='interior'&&<><button className="walkthrough-look" onClick={()=>engineRef.current?.pointer.lock()}>Enable 360° look</button><div className="touch-walk-controls" aria-label="Touch movement controls"><button type="button" aria-label="Move forward" onPointerDown={startMove('KeyW')} onPointerUp={stopMove('KeyW')} onPointerLeave={stopMove('KeyW')} onPointerCancel={stopMove('KeyW')}>↑</button><div><button type="button" aria-label="Move left" onPointerDown={startMove('KeyA')} onPointerUp={stopMove('KeyA')} onPointerLeave={stopMove('KeyA')} onPointerCancel={stopMove('KeyA')}>←</button><button type="button" aria-label="Move backward" onPointerDown={startMove('KeyS')} onPointerUp={stopMove('KeyS')} onPointerLeave={stopMove('KeyS')} onPointerCancel={stopMove('KeyS')}>↓</button><button type="button" aria-label="Move right" onPointerDown={startMove('KeyD')} onPointerUp={stopMove('KeyD')} onPointerLeave={stopMove('KeyD')} onPointerCancel={stopMove('KeyD')}>→</button></div></div></>}</div>
-        <div className="walkthrough-controls"><div className="floor-picker"><span>SELECT FLOOR</span>{[1,2,3,4].map(f=><button key={f} className={floor===f?'selected':''} onClick={()=>chooseFloor(f)}>0{f}</button>)}</div><div className="room-picker"><span>EXPLORE ROOMS · FLOOR {floor}</span><div>{roomMap[floor].map(r=><button key={r.name} className={room===r.name?'selected':''} onClick={()=>{if(mode==='exterior')goInside();chooseRoom(r)}}>{r.name}</button>)}</div></div><button className="walkthrough-exit" onClick={mode==='exterior'?goInside:goOutside}>{mode==='exterior'?'Enter walkthrough':'Back outside'} <ArrowUpRight size={15}/></button></div>
+        <div className="walkthrough-toolbar"><div className="walkthrough-tabs"><button className={mode==='exterior'?'active':''} onClick={goOutside}>{tr('Exterior view')}</button><button className={mode==='interior'?'active':''} onClick={goInside}>{tr('Enter building')}</button></div><div className="walkthrough-status">{mode==='exterior'?tr('ORBIT · DRAG TO ROTATE'):tr('INTERIOR · FIRST-PERSON VIEW')}</div></div>
+        <div className="walkthrough-canvas" ref={mountRef}><div className="walkthrough-overlay">{mode==='exterior'?tr('Drag to rotate · Pinch or scroll to zoom'):tr('Drag to look · Use movement controls or WASD')}</div>{mode==='interior'&&<><button className="walkthrough-look" onClick={()=>engineRef.current?.pointer.lock()}{tr('Enable 360° look')}</button><div className="touch-walk-controls" aria-label={tr('Touch movement controls')}><button type="button" aria-label="Move forward" onPointerDown={startMove('KeyW')} onPointerUp={stopMove('KeyW')} onPointerLeave={stopMove('KeyW')} onPointerCancel={stopMove('KeyW')}>↑</button><div><button type="button" aria-label="Move left" onPointerDown={startMove('KeyA')} onPointerUp={stopMove('KeyA')} onPointerLeave={stopMove('KeyA')} onPointerCancel={stopMove('KeyA')}>←</button><button type="button" aria-label="Move backward" onPointerDown={startMove('KeyS')} onPointerUp={stopMove('KeyS')} onPointerLeave={stopMove('KeyS')} onPointerCancel={stopMove('KeyS')}>↓</button><button type="button" aria-label="Move right" onPointerDown={startMove('KeyD')} onPointerUp={stopMove('KeyD')} onPointerLeave={stopMove('KeyD')} onPointerCancel={stopMove('KeyD')}>→</button></div></div></>}</div>
+        <div className="walkthrough-controls"><div className="floor-picker"><span>{tr('SELECT FLOOR')}</span>{[1,2,3,4].map(f=><button key={f} className={floor===f?'selected':''} onClick={()=>chooseFloor(f)}>0{f}</button>)}</div><div className="room-picker"><span>{tr('EXPLORE ROOMS')} · {tr('FLOOR')} {floor}</span><div>{roomMap[floor].map(r=><button key={r.name} className={room===r.name?'selected':''} onClick={()=>{if(mode==='exterior')goInside();chooseRoom(r)}}>{r.name}</button>)}</div></div><button className="walkthrough-exit" onClick={mode==='exterior'?goInside:goOutside}>{mode==='exterior'?tr('Enter walkthrough'):tr('Back outside')} <ArrowUpRight size={15}/></button></div>
       </div>
-      <p className="walkthrough-disclaimer">Illustrative architectural concept created for website demonstration. It is not an as-built model or a representation of an approved NC Construction project. Room layouts and dimensions are indicative.</p>
+      <p className="walkthrough-disclaimer">{tr('Illustrative architectural concept created for website demonstration. It is not an as-built model or a representation of an approved NC Construction project. Room layouts and dimensions are indicative.')}</p>
     </div>
   </section>
 }
@@ -369,11 +370,176 @@ const uiText = {
   am: { home:'መነሻ', about:'ስለ እኛ', services:'አገልግሎቶች', projects:'ፕሮጀክቶች', quality:'ጥራት እና ደህንነት', contact:'ያግኙን', work:'አብረን እንስራ', eyebrow:'ጂማ · ኦሮሚያ · ኢትዮጵያ', titleStart:'የነገን', titleAccent:'መሠረት', titleEnd:' እየገነባን።', intro:'NC Construction በጂማ፣ ኢትዮጵያ የሚገኝ ፈቃድ ያለው የግንባታና የሲቪል ምህንድስና ድርጅት ነው። ዘላቂ መሠረተ ልማትና ዘመናዊ ሕንፃዎችን ለማቅረብ ከተቋማት፣ ከግል ባለሀብቶችና ከማኅበረሰቦች ጋር እንሰራለን።', explore:'ፕሮጀክቶቻችንን ይመልከቱ', discover:'ስለ NC ይወቁ', grade:'ደረጃ 3 ፈቃድ ያለው አጠቃላይ ተቋራጭ', operating:'በመላው ኢትዮጵያ እንሰራለን ↓' },
   om: { home:'Mana', about:'Waa’ee Keenya', services:'Tajaajiloota', projects:'Pirojektoota', quality:'Qulqullinaa fi HSE', contact:'Nu Qunnamaa', work:'Nu Waliin Hojjedhaa', eyebrow:'JIMMA · OROMIYAA · ITOOPHIYAA', titleStart:'Bu’uura', titleAccent:'boruu', titleEnd:' ijaaraa jirra.', intro:'NC Construction dhaabbata ijaarsaa waliigalaa fi injinariingii siiviilii hayyama qabu yoo ta’u, Jimma, Itoophiyaa keessatti argama. Bu’uuraalee misoomaa turan, gamoowwan daldalaa ammayyaa fi hojiiwwan uummataa itti fufiinsa qaban dhiyeessuuf dhaabbilee, invastaroota dhuunfaa fi hawaasa waliin hojjenna.', explore:'Pirojektoota keenya ilaalaa', discover:'NC Beekaa', grade:'KONTRAAKTARA WALIIGALAA HAYYAMA SADARKAA 3', operating:'ITOOPHIYAA GUUTUU KEESSATTI HOJJENNA ↓' }
 }
+
+const siteTranslations = {
+  am: {
+    'Building the foundations of tomorrow':'የነገን መሠረት እየገነባን',
+    'Licensed general contractor':'ፈቃድ ያለው አጠቃላይ ተቋራጭ',
+    'Completed & active projects':'የተጠናቀቁና በሂደት ላይ ያሉ ፕሮጀክቶች',
+    'Commitment to code compliance':'የግንባታ ደንቦችን የመከተል ቁርጠኝነት',
+    'Serving Oromia & nationwide':'በኦሮሚያና በመላው ኢትዮጵያ እናገለግላለን',
+    'ABOUT NC CONSTRUCTION':'ስለ NC CONSTRUCTION',
+    '{tr('Built on trust.')}':'በእምነት ላይ የተመሠረተ።',
+    '{tr('Driven by community.')}':'በማኅበረሰብ የሚመራ።',
+    'Start a conversation':'ውይይት ይጀምሩ',
+    'OUR VISION':'ራዕያችን',
+    'To be one of Ethiopia’s most respected and reliable construction brands.':'በኢትዮጵያ ከታመኑና ከተከበሩ የግንባታ ብራንዶች አንዱ መሆን።',
+    'Recognized for engineering excellence, workplace safety and transformative community impact.':'በምህንድስና ብቃት፣ በሥራ ቦታ ደህንነትና በማኅበረሰብ ላይ በሚያመጣው አዎንታዊ ተፅዕኖ መታወቅ።',
+    'OUR MISSION':'ተልዕኳችን',
+    'Deliver high-standard projects safely, on schedule and within budget.':'ጥራት ያላቸውን ፕሮጀክቶች በደህና፣ በተያዘለት ጊዜና በተመደበው በጀት ማጠናቀቅ።',
+    'We aim to empower local talent and uphold environmental responsibility in the way we design, manage and execute our work.':'በንድፍ፣ በአስተዳደርና በአፈጻጸም ሂደታችን የአካባቢውን ባለሙያ ማብቃትና የአካባቢ ጥበቃን ማስጠበቅ እንፈልጋለን።',
+    'OUR CAPABILITIES':'የሥራ አቅማችን',
+    'Infrastructure for':'ለዕለታዊ',
+    'everyday progress.':'እድገት መሠረተ ልማት።',
+    'From buildings and roads to water systems and structural upgrades, our capabilities support essential places and services.':'ከሕንፃና መንገዶች እስከ የውሃ ሥርዓቶችና የመዋቅር ማሻሻያዎች ድረስ አስፈላጊ አገልግሎቶችን እናግዛለን።',
+    'Building Construction':'የሕንፃ ግንባታ',
+    'Civil & Road Infrastructure':'ሲቪልና የመንገድ መሠረተ ልማት',
+    'Water & Sanitation Works':'የውሃና የንፅህና ሥራዎች',
+    'Renovation & Structural Upgrades':'እድሳትና የመዋቅር ማሻሻያ',
+    'IMMERSIVE 3D EXPERIENCE':'መሳጭ የ3D ተሞክሮ',
+    'Step inside.':'ወደ ውስጥ ይግቡ።',
+    'Explore every floor.':'እያንዳንዱን ፎቅ ይመርምሩ።',
+    'Explore an original, illustrative four-storey commercial building. Rotate the exterior, enter the interior, and navigate its rooms and shared spaces.':'የአራት ፎቅ የንግድ ሕንፃ ሞዴልን ይመርምሩ። ውጫዊውን ክፍል ያዙሩ፣ ወደ ውስጥ ይግቡ፣ ክፍሎቹንና የጋራ ቦታዎቹን ይመልከቱ።',
+    'Exterior view':'የውጭ እይታ',
+    'Enter building':'ወደ ሕንፃው ይግቡ',
+    'ORBIT · DRAG TO ROTATE':'ዙሪያውን ለማየት ይጎትቱ',
+    'INTERIOR · FIRST-PERSON VIEW':'ውስጣዊ እይታ',
+    'Drag to rotate · Pinch or scroll to zoom':'ለማዞር ይጎትቱ · ለማጉላት ይጠቡ',
+    'Drag to look · Use movement controls or WASD':'ለመመልከት ይጎትቱ · የእንቅስቃሴ መቆጣጠሪያዎችን ይጠቀሙ',
+    'Enable 360° look':'360° እይታን ያንቁ',
+    'Touch movement controls':'የንክኪ እንቅስቃሴ መቆጣጠሪያዎች',
+    'SELECT FLOOR':'ፎቅ ይምረጡ',
+    'EXPLORE ROOMS':'ክፍሎችን ይመርምሩ',
+    'Enter walkthrough':'ወደ ጉብኝት ይግቡ',
+    'Back outside':'ወደ ውጭ ይመለሱ',
+    'Illustrative architectural concept created for website demonstration. It is not an as-built model or a representation of an approved NC Construction project. Room layouts and dimensions are indicative.':'ይህ ሞዴል ለድረ-ገጽ ማሳያ የተዘጋጀ ምሳሌያዊ የሕንፃ ንድፍ ነው። በተግባር የተገነባ ሞዴል ወይም የጸደቀ የNC Construction ፕሮጀክት ማሳያ አይደለም።',
+    'OUR PROJECTS':'ፕሮጀክቶቻችን',
+    'Work that makes':'ተጨባጭ ለውጥ',
+    'a lasting difference.':'የሚያመጣ ሥራ።',
+    'We measure success by the durability of our structures and the positive impact they bring to daily life in Jimma and across the region.':'ስኬታችንን የምንለካው በግንባታዎቻችን ዘላቂነትና በጂማ እና በአካባቢው የዕለት ተዕለት ሕይወት ላይ በሚያመጡት አዎንታዊ ተፅዕኖ ነው።',
+    'TECHNICAL CAPACITY':'የቴክኒክ አቅም',
+    'Local expertise.':'የአካባቢ እውቀት።',
+    'Professional delivery.':'ሙያዊ አፈጻጸም።',
+    'LEADERSHIP & CAPACITY':'አመራርና አቅም',
+    'Experience that':'ልምድ ፕሮጀክቶችን',
+    'moves projects forward.':'ወደ ፊት ያራምዳል።',
+    'Construction equipment & transport':'የግንባታ መሣሪያዎችና ትራንስፖርት',
+    'Engineering and site teams':'የምህንድስናና የግንባታ ቦታ ቡድኖች',
+    'Project planning & supervision':'የፕሮጀክት ዕቅድና ክትትል',
+    'QUALITY, SAFETY & SUSTAINABILITY':'ጥራት፣ ደህንነትና ዘላቂነት',
+    'Built responsibly.':'በኃላፊነት የተገነባ።',
+    'Built to endure.':'ለዘላቂነት የተገነባ።',
+    'Quality assurance, safe work practices and environmental responsibility guide our construction activities.':'የጥራት ማረጋገጫ፣ የሥራ ደህንነትና የአካባቢ ኃላፊነት የግንባታ ሥራዎቻችንን ይመራሉ።',
+    'Quality assurance & compliance':'የጥራት ማረጋገጫና ተገዢነት',
+    'Health, safety & environment':'ጤና፣ ደህንነትና አካባቢ',
+    'Community impact':'በማኅበረሰብ ላይ ያለው ተፅዕኖ',
+    'WHAT GUIDES US':'የሚመሩን እሴቶች',
+    'Our values are':'እሴቶቻችን',
+    'how we build.':'የግንባታ መንገዳችን ናቸው።',
+    'Integrity & Transparency':'ታማኝነትና ግልጽነት',
+    'Engineering Excellence':'የምህንድስና ብቃት',
+    'Safety First':'ደህንነት ቅድሚያ',
+    'Local Empowerment':'የአካባቢ ማብቃት',
+    'SUPPLIERS & SUBCONTRACTORS':'አቅራቢዎችና ንዑስ ተቋራጮች',
+    'Let’s build':'እንገንባ',
+    "Let's build":'እንገንባ',
+    'strong partnerships.':'ጠንካራ ትብብር።',
+    'Contact procurement':'የግዥ ክፍልን ያግኙ',
+    'CAREERS AT NC':'በNC የሥራ ዕድሎች',
+    'Build your':'የሥራ መንገድዎን',
+    'career with us.':'ከእኛ ጋር ይገንቡ።',
+    'Send your CV':'CV ይላኩ',
+    'CONTACT NC CONSTRUCTION':'NC CONSTRUCTIONን ያግኙ',
+    'what comes':'የሚቀጥለውን',
+    'next.':'አብረን እንገንባ።',
+    'HEAD OFFICE':'ዋና መሥሪያ ቤት',
+    'PHONE':'ስልክ',
+    'GENERAL INQUIRIES':'አጠቃላይ ጥያቄዎች',
+    'WORKING HOURS':'የሥራ ሰዓት',
+    'PROJECT ENQUIRY':'የፕሮጀክት ጥያቄ',
+    'Fields marked * are required':'በ* የተመለከቱት መሙላት ግዴታ ነው',
+    'Your name *':'ስም *',
+    'Email address *':'ኢሜይል አድራሻ *',
+    'Phone number':'ስልክ ቁጥር',
+    "I'm interested in":'የሚፈልጉት አገልግሎት',
+    'Tell us about your enquiry *':'ስለ ጥያቄዎ ይንገሩን *',
+    'Full name':'ሙሉ ስም',
+    'Share a few details about your project or enquiry...':'ስለ ፕሮጀክትዎ ወይም ጥያቄዎ ጥቂት ዝርዝሮችን ያካፍሉን...',
+    'Prepare email draft':'የኢሜይል ረቂቅ ያዘጋጁ',
+    'Your information is used to respond to your enquiry.':'መረጃዎ ለጥያቄዎ ምላሽ ለመስጠት ብቻ ይጠቅማል።',
+    'About':'ስለ እኛ','Services':'አገልግሎቶች','Projects':'ፕሮጀክቶች','Quality & HSE':'ጥራትና HSE','Contact':'ያግኙን',
+    '{tr('All rights reserved.')}':'መብቱ በሕግ የተጠበቀ ነው።'
+  },
+  om: {
+    'Building the foundations of tomorrow':'Bu’uura boruu ijaaruu',
+    'Licensed general contractor':'Kontraaktara waliigalaa hayyama qabu',
+    'Completed & active projects':'Pirojektoota xumuramanii fi adeemsa irra jiran',
+    'Commitment to code compliance':'Seera ijaarsaa kabajuuf kutannoo',
+    'Serving Oromia & nationwide':'Oromiyaa fi Itoophiyaa guutuu tajaajiluu',
+    'ABOUT NC CONSTRUCTION':'WAA’EE NC CONSTRUCTION',
+    'Built on trust.':'Amanamummaa irratti ijaarame.',
+    'Driven by community.':'Hawaasaan kan hoogganamu.',
+    'Start a conversation':'Mari’achuu jalqabaa',
+    'OUR VISION':'MUL’ATA KEENYA',
+    'To be one of Ethiopia’s most respected and reliable construction brands.':'Dhaabbilee ijaarsaa Itoophiyaa keessatti amanamoo fi kabajamoo ta’an keessaa tokko ta’uu.',
+    'Recognized for engineering excellence, workplace safety and transformative community impact.':'Ogummaa injinariingii, nageenya hojii fi dhiibbaa gaarii hawaasa irratti uumamuun beekamuu.',
+    'OUR MISSION':'ERGAMA KEENYA',
+    'Deliver high-standard projects safely, on schedule and within budget.':'Pirojektoota qulqullina olaanaa qaban nageenyaan, yeroo fi baajata keessatti xumuru.',
+    'We aim to empower local talent and uphold environmental responsibility in the way we design, manage and execute our work.':'Karoora, bulchiinsa fi hojii keenya keessatti dandeettii naannoo guddisuu fi itti gaafatamummaa naannoo eeguu.',
+    'OUR CAPABILITIES':'DANDEETTII KEENYA',
+    'Infrastructure for':'Bu’uuraalee misoomaa',
+    'everyday progress.':'guyyaa guyyaan guddinaaf.',
+    'From buildings and roads to water systems and structural upgrades, our capabilities support essential places and services.':'Gamoowwan, daandiiwwan, sirna bishaanii fi haaromsa caasaa irraa kaasee tajaajiloota barbaachisoo ni deeggarra.',
+    'Building Construction':'Ijaarsa Gamoo',
+    'Civil & Road Infrastructure':'Bu’uuraalee Siiviilii fi Daandii',
+    'Water & Sanitation Works':'Hojii Bishaanii fi Qulqullinaa',
+    'Renovation & Structural Upgrades':'Haaromsa fi Fooyya’iinsa Caasaa',
+    'IMMERSIVE 3D EXPERIENCE':'MUUXANNOO 3D',
+    'Step inside.':'Keessa seenaa.',
+    'Explore every floor.':'Darbii hunda daawwadhaa.',
+    'Explore an original, illustrative four-storey commercial building. Rotate the exterior, enter the interior, and navigate its rooms and shared spaces.':'Moodeela gamoo daldalaa darbii afur qabu daawwadhaa. Alaa naannessaa, keessa seenaa, kutaa fi bakka waliinii qoradhaa.',
+    'Exterior view':'Mul’ata alaa','Enter building':'Gamoo keessa seenaa',
+    'ORBIT · DRAG TO ROTATE':'NAANNESSUUF GOGGODAA','INTERIOR · FIRST-PERSON VIEW':'MUL’ATA KEESSAA',
+    'Drag to rotate · Pinch or scroll to zoom':'Naannessuuf harkisaa · Guddisuuf tuqaa ykn marsaa',
+    'Drag to look · Use movement controls or WASD':'Ilaaluuf harkisaa · To’annoo sochii ykn WASD fayyadamaa',
+    'Enable 360° look':'Mul’ata 360° banuu','Touch movement controls':'To’annoo sochii tuqaa',
+    'SELECT FLOOR':'DARBII FILADHAA','EXPLORE ROOMS':'KUTAALEE QORADHAA',
+    'Enter walkthrough':'Daawwannaa keessa seenaa','Back outside':'Gara alaa deebi’aa',
+    'Illustrative architectural concept created for website demonstration. It is not an as-built model or a representation of an approved NC Construction project. Room layouts and dimensions are indicative.':'Kun yaada dizaayinii fakkeenyaa marsariitii irratti agarsiisuuf qophaa’edha. Moodeela gamoo dhugaan ijaarame ykn pirojektii NC Construction ragga’e miti.',
+    'OUR PROJECTS':'PIROJEKTOOTA KEENYA','Work that makes':'Hojii jijjiirama','a lasting difference.':'turtii qabu fidu.',
+    'We measure success by the durability of our structures and the positive impact they bring to daily life in Jimma and across the region.':'Milkaa’ina keenya turtii ijaarsaa fi jireenya guyyaa guyyaa Jimmaa fi naannoo irratti dhiibbaa gaarii isaan fidaniin madaalla.',
+    'TECHNICAL CAPACITY':'DANDEETTII TEKNIKAA','Local expertise.':'Beekumsa naannoo.','Professional delivery.':'Raawwii ogummaa.',
+    'LEADERSHIP & CAPACITY':'HOGGANSA FI DANDEETTII','Experience that':'Muuxannoon pirojektoota','moves projects forward.':'gara fuulduraatti oofa.',
+    'Construction equipment & transport':'Meeshaalee ijaarsaa fi geejjiba','Engineering and site teams':'Gareewwan injinariingii fi dirree','Project planning & supervision':'Karoora pirojektii fi to’annoo',
+    'QUALITY, SAFETY & SUSTAINABILITY':'QULQULLINA, NAGEENYA FI ITTI FUFINSAA',
+    'Built responsibly.':'Itti gaafatamummaan ijaarame.','Built to endure.':'Turtii qabaatee ijaarame.',
+    'Quality assurance, safe work practices and environmental responsibility guide our construction activities.':'Mirkaneessi qulqullinaa, nageenyi hojii fi itti gaafatamummaan naannoo hojii ijaarsaa keenya ni qajeelchu.',
+    'Quality assurance & compliance':'Mirkaneessa qulqullinaa fi seera kabajuu','Health, safety & environment':'Fayyaa, nageenya fi naannoo','Community impact':'Dhiibbaa hawaasaa',
+    'WHAT GUIDES US':'WANTI NU QAJEECHU','Our values are':'Duudhaaleen keenya','how we build.':'akka itti ijaarru ibsu.',
+    'Integrity & Transparency':'Amanamummaa fi Iftoomina','Engineering Excellence':'Cimina Injinariingii','Safety First':'Nageenya Dursa','Local Empowerment':'Dandeettii Naannoo Cimsuu',
+    'SUPPLIERS & SUBCONTRACTORS':'DHIYEESSITOO FI KONTRAAKTAROTA XIQQAA',
+    "Let's build":'Waliin haa ijaarru','strong partnerships.':'Tumsa cimaa.','Contact procurement':'Kutaa bittaa qunnamaa',
+    'CAREERS AT NC':'CARAA HOOJII NC','Build your':'Karaa hojii keessan','career with us.':'nu waliin ijaaraa.','Send your CV':'CV keessan ergaa',
+    'CONTACT NC CONSTRUCTION':'NC CONSTRUCTION QUNNAMAA','what comes':'waan itti aanu','next.':'waliin haa ijaarru.',
+    'HEAD OFFICE':'WAJJIRA MUUMMEE','PHONE':'BILBILA','GENERAL INQUIRIES':'GAFFII WALIIGALAA','WORKING HOURS':'SA’AATII HOJII',
+    'PROJECT ENQUIRY':'GAFFII PIROJEKTII','Fields marked * are required':'Bakkeewwan * mallattoo qaban guutuun dirqama',
+    'Your name *':'Maqaa keessan *','Email address *':'Teessoo imeelii *','Phone number':'Lakkoofsa bilbilaa',
+    "I'm interested in":'Tajaajila ani barbaadu','Tell us about your enquiry *':'Waa’ee gaaffii keessanii nutti himaa *',
+    'Full name':'Maqaa guutuu','Share a few details about your project or enquiry...':'Waa’ee pirojektii ykn gaaffii keessanii ibsa muraasa kennaa...',
+    'Prepare email draft':'Qabiyyee imeelii qopheessaa','Your information is used to respond to your enquiry.':'Odeeffannoon keessan gaaffii keessaniif deebii kennuuf qofa fayyada.',
+    'About':'Waa’ee','Services':'Tajaajiloota','Projects':'Pirojektoota','Quality & HSE':'Qulqullina fi HSE','Contact':'Nu qunnamaa',
+    'All rights reserved.':'Mirgi seeraan eegama.'
+  }
+}
+const translateSite = (language, phrase) => siteTranslations[language]?.[phrase] || phrase
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [language, setLanguage] = useState('en')
+  useEffect(() => { document.documentElement.lang = language }, [language])
   const [darkMode, setDarkMode] = useState(false)
   const t = uiText[language]
+  const tr = (phrase) => translateSite(language, phrase)
   useEffect(() => {
     document.documentElement.dataset.theme = darkMode ? 'dark' : 'light'
   }, [darkMode])
@@ -382,18 +548,18 @@ function App() {
   const closeMenu = () => setMenuOpen(false)
   const submit = (e) => {
     e.preventDefault()
-    const subject = encodeURIComponent('Project enquiry — ' + form.service)
-    const body = encodeURIComponent('Name: ' + form.name + '\nEmail: ' + form.email + '\nPhone: ' + form.phone + '\nService: ' + form.service + '\n\nProject details:\n' + form.message)
+    const subject = encodeURIComponent((language==='am'?'የፕሮጀክት ጥያቄ':language==='om'?'Gaaffii pirojektii':'Project enquiry') + ' — ' + form.service)
+    const body = encodeURIComponent((language==='am'?'ስም':'Name') + ': ' + form.name + '\n' + (language==='am'?'ኢሜይል':'Email') + ': ' + form.email + '\n' + (language==='am'?'ስልክ':'Phone') + ': ' + form.phone + '\n' + (language==='am'?'አገልግሎት':'Service') + ': ' + form.service + '\n\n' + (language==='am'?'የፕሮጀክት ዝርዝር':'Project details') + ':\n' + form.message)
     window.location.href = 'mailto:info@ncconstruction.et?subject=' + subject + '&body=' + body
     setSent(true)
   }
 
   return <>
-    <div className="announcement"><span>NC CONSTRUCTION <i>•</i> JIMMA, ETHIOPIA</span><span className="announcement-right">Building the foundations of tomorrow</span></div>
+    <div className="announcement"><span>NC CONSTRUCTION <i>•</i> JIMMA, ETHIOPIA</span><span className="announcement-right">{tr('Building the foundations of tomorrow')}</span></div>
     <header className="header">
       <a className="brand" href="#home" onClick={closeMenu} aria-label="NC Construction home"><span className="brand-mark"><span>NC</span><i /></span><span className="brand-copy"><b>NC<span>.</span></b><small>CONSTRUCTION</small></span></a>
       <div className="header-tools">
-        <label className="language-control" aria-label="Choose language"><span>文</span><select value={language} onChange={e=>setLanguage(e.target.value)}><option value="en">EN</option><option value="am">አማ</option><option value="om">AF</option></select></label>
+        <label className="language-control" aria-label={tr('Choose language')}><span>文</span><select value={language} onChange={e=>setLanguage(e.target.value)}><option value="en">EN</option><option value="am">አማ</option><option value="om">AF</option></select></label>
         <button className="theme-toggle" onClick={()=>setDarkMode(v=>!v)} aria-label={darkMode?'Switch to light mode':'Switch to dark mode'} title={darkMode?'Light mode':'Dark mode'}>{darkMode?<Sun size={18}/>:<Moon size={18}/>}</button>
         <button className="mobile-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
       </div>
@@ -418,35 +584,35 @@ function App() {
         <div className="hero-stamp"><span>NC</span><small>BUILT IN<br />JIMMA</small></div>
       </section>
 
-      <section className="stats-band"><div className="wrap stats-grid"><div><b>Grade 3</b><span>Licensed general contractor</span></div><div><b>35+</b><span>Completed & active projects</span></div><div><b>100%</b><span>Commitment to code compliance</span></div><div><b>Jimma</b><span>Serving Oromia & nationwide</span></div></div></section>
+      <section className="stats-band"><div className="wrap stats-grid"><div><b>Grade 3</b><span>{tr('Licensed general contractor')}</span></div><div><b>35+</b><span>{tr('Completed & active projects')}</span></div><div><b>100%</b><span>{tr('Commitment to code compliance')}</span></div><div><b>Jimma</b><span>{tr('Serving Oromia & nationwide')}</span></div></div></section>
 
       <section className="intro section-pad" id="about"><div className="wrap intro-grid">
-        <div><div className="eyebrow"><span /> ABOUT NC CONSTRUCTION</div><h2>Built on trust.<br /><em>Driven by community.</em></h2></div>
-        <div className="intro-copy"><p className="lead">Founded in Jimma, NC Construction is a construction and engineering firm dedicated to advancing physical infrastructure and urban development in Ethiopia.</p><p>Built on integrity, technical precision and reliable execution, we work with government agencies, NGOs, commercial enterprises and private investors. From our headquarters in Jimma, we combine modern engineering standards with deep local expertise. Every project is guided by quality assurance, workplace safety and a commitment to lasting economic value for the communities we serve.</p><a className="text-link" href="#contact">Start a conversation <ArrowUpRight size={17} /></a></div>
+        <div><div className="eyebrow"><span /> {tr('ABOUT NC CONSTRUCTION')}</div><h2>Built on trust.<br /><em>Driven by community.</em></h2></div>
+        <div className="intro-copy"><p className="lead">Founded in Jimma, NC Construction is a construction and engineering firm dedicated to advancing physical infrastructure and urban development in Ethiopia.</p><p>Built on integrity, technical precision and reliable execution, we work with government agencies, NGOs, commercial enterprises and private investors. From our headquarters in Jimma, we combine modern engineering standards with deep local expertise. Every project is guided by quality assurance, workplace safety and a commitment to lasting economic value for the communities we serve.</p><a className="text-link" href="#contact">{tr('Start a conversation')} <ArrowUpRight size={17} /></a></div>
       </div></section>
 
-      <section className="purpose-section"><div className="wrap purpose-grid"><article><div className="eyebrow"><span /> OUR VISION</div><h3>To be one of Ethiopia’s most respected and reliable construction brands.</h3><p>Recognized for engineering excellence, workplace safety and transformative community impact.</p></article><article><div className="eyebrow"><span /> OUR MISSION</div><h3>Deliver high-standard projects safely, on schedule and within budget.</h3><p>We aim to empower local talent and uphold environmental responsibility in the way we design, manage and execute our work.</p></article></div></section>
+      <section className="purpose-section"><div className="wrap purpose-grid"><article><div className="eyebrow"><span /> {tr('OUR VISION')}</div><h3>To be one of Ethiopia’s most respected and reliable construction brands.</h3><p>Recognized for engineering excellence, workplace safety and transformative community impact.</p></article><article><div className="eyebrow"><span /> {tr('OUR MISSION')}</div><h3>Deliver high-standard projects safely, on schedule and within budget.</h3><p>We aim to empower local talent and uphold environmental responsibility in the way we design, manage and execute our work.</p></article></div></section>
 
-      <section className="services section-pad" id="services"><div className="wrap"><div className="section-heading"><div><div className="eyebrow"><span /> OUR CAPABILITIES</div><h2>Infrastructure for<br /><em>everyday progress.</em></h2></div><p>From buildings and roads to water systems and structural upgrades, our capabilities support essential places and services.</p></div><div className="service-grid">{services.map(s => <article className="service-card" key={s.n}><div className="service-top"><span>{s.n}</span><s.icon size={25} strokeWidth={1.5} /></div><h3>{s.title}</h3><p>{s.desc}</p><a href="#contact" aria-label={'Enquire about ' + s.title}><ArrowUpRight size={20} /></a></article>)}</div></div></section>
+      <section className="services section-pad" id="services"><div className="wrap"><div className="section-heading"><div><div className="eyebrow"><span /> {tr('OUR CAPABILITIES')}</div><h2>{tr('Infrastructure for')}<br /><em>{tr('everyday progress.')}</em></h2></div><p>{tr('From buildings and roads to water systems and structural upgrades, our capabilities support essential places and services.')}</p></div><div className="service-grid">{services.map(s => <article className="service-card" key={s.n}><div className="service-top"><span>{s.n}</span><s.icon size={25} strokeWidth={1.5} /></div><h3>{tr(s.title)}</h3><p>{tr(s.desc)}</p><a href="#contact" aria-label={'Enquire about ' + s.title}><ArrowUpRight size={20} /></a></article>)}</div></div></section>
 
-      <InteractiveModel />
+      <InteractiveModel language={language} />
 
-      <section className="project-section section-pad" id="projects"><div className="wrap"><div className="section-heading project-heading"><div><div className="eyebrow light"><span /> OUR PROJECTS</div><h2>Work that makes<br /><em>a lasting difference.</em></h2></div><p>We measure success by the durability of our structures and the positive impact they bring to daily life in Jimma and across the region.</p></div><div className="project-list">{projects.map(p => <article className="case-study" key={p.n}><div className="case-image" style={{backgroundImage:'url(' + p.image + ')'}}><span>{p.n}</span></div><div className="case-content"><span className="case-category">{p.category}</span><h3>{p.title}</h3><div className="case-meta"><span><MapPin size={13}/>{p.location}</span><span><CheckCircle2 size={13}/>{p.status}</span></div><p>{p.detail}</p><small>Client: {p.client}</small></div></article>)}</div><p className="portfolio-note">Project information is presented as supplied by NC Construction. Photography is illustrative and should be replaced with approved project photographs before final publication.</p></div></section>
+      <section className="project-section section-pad" id="projects"><div className="wrap"><div className="section-heading project-heading"><div><div className="eyebrow light"><span /> {tr('OUR PROJECTS')}</div><h2>{tr('Work that makes')}<br /><em>{tr('a lasting difference.')}</em></h2></div><p>{tr('We measure success by the durability of our structures and the positive impact they bring to daily life in Jimma and across the region.')}</p></div><div className="project-list">{projects.map(p => <article className="case-study" key={p.n}><div className="case-image" style={{backgroundImage:'url(' + p.image + ')'}}><span>{p.n}</span></div><div className="case-content"><span className="case-category">{tr(p.category)}</span><h3>{tr(p.title)}</h3><div className="case-meta"><span><MapPin size={13}/>{p.location}</span><span><CheckCircle2 size={13}/>{p.status}</span></div><p>{tr(p.detail)}</p><small>{tr('Client:')} {tr(p.client)}</small></div></article>)}</div><p className="portfolio-note">{tr('Project information is presented as supplied by NC Construction. Photography is illustrative and should be replaced with approved project photographs before final publication.')}</p></div></section>
 
-      <section className="leadership section-pad"><div className="wrap leadership-grid"><div className="leadership-visual"><img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=85" alt="Construction team working on a building site"/><div className="image-caption"><span>TECHNICAL CAPACITY</span><b>Local expertise.<br/>Professional delivery.</b></div></div><div className="leadership-copy"><div className="eyebrow"><span/> LEADERSHIP & CAPACITY</div><h2>Experience that<br/><em>moves projects forward.</em></h2><p>Operations at NC Construction are led by civil engineers, project managers, quantity surveyors and site supervisors with over a decade of field experience across diverse terrains and project scales.</p><p>Supported by an owned fleet of earthmoving machinery, concrete mixers and transport vehicles, the company maintains operational control from groundbreaking to final handover.</p><div className="capacity-points"><span><Truck/> Construction equipment & transport</span><span><Users/> Engineering and site teams</span><span><Ruler/> Project planning & supervision</span></div></div></div></section>
+      <section className="leadership section-pad"><div className="wrap leadership-grid"><div className="leadership-visual"><img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=85" alt="Construction team working on a building site"/><div className="image-caption"><span>{tr('TECHNICAL CAPACITY')}</span><b>{tr('Local expertise.')}<br/>{tr('Professional delivery.')}</b></div></div><div className="leadership-copy"><div className="eyebrow"><span/> {tr('LEADERSHIP & CAPACITY')}</div><h2>{tr('Experience that')}<br/><em>{tr('moves projects forward.')}</em></h2><p>Operations at NC Construction are led by civil engineers, project managers, quantity surveyors and site supervisors with over a decade of field experience across diverse terrains and project scales.</p><p>Supported by an owned fleet of earthmoving machinery, concrete mixers and transport vehicles, the company maintains operational control from groundbreaking to final handover.</p><div className="capacity-points"><span><Truck/> {tr('Construction equipment & transport')}</span><span><Users/> {tr('Engineering and site teams')}</span><span><Ruler/> {tr('Project planning & supervision')}</span></div></div></div></section>
 
-      <section className="quality-section section-pad" id="quality"><div className="wrap"><div className="section-heading"><div><div className="eyebrow"><span/> QUALITY, SAFETY & SUSTAINABILITY</div><h2>Built responsibly.<br/><em>Built to endure.</em></h2></div><p>Quality assurance, safe work practices and environmental responsibility guide our construction activities.</p></div><div className="quality-grid"><article><ShieldCheck/><h3>Quality assurance & compliance</h3><p>NC Construction states that it operates in accordance with the Ethiopian Building Code Standards (EBCS) and applicable regulatory frameworks. Quality control is applied throughout construction, including soil and concrete compressive-strength testing and structural inspections.</p></article><article><HardHat/><h3>Health, safety & environment</h3><p>Our site priorities include mandatory personal protective equipment, daily toolbox safety briefings, continuous hazard assessments, proper waste management, dust control and protection of surrounding waterways and green spaces.</p></article><article><Leaf/><h3>Community impact</h3><p>We prioritize local employment, practical internship opportunities for civil engineering and TVET students in Jimma, and support for school renovations, clean-water access and public environmental greening initiatives.</p></article></div></div></section>
+      <section className="quality-section section-pad" id="quality"><div className="wrap"><div className="section-heading"><div><div className="eyebrow"><span/> {tr('QUALITY, SAFETY & SUSTAINABILITY')}</div><h2>{tr('Built responsibly.')}<br/><em>{tr('Built to endure.')}</em></h2></div><p>Quality assurance, safe work practices and environmental responsibility guide our construction activities.</p></div><div className="quality-grid"><article><ShieldCheck/><h3>Quality assurance & compliance</h3><p>NC Construction states that it operates in accordance with the Ethiopian Building Code Standards (EBCS) and applicable regulatory frameworks. Quality control is applied throughout construction, including soil and concrete compressive-strength testing and structural inspections.</p></article><article><HardHat/><h3>Health, safety & environment</h3><p>Our site priorities include mandatory personal protective equipment, daily toolbox safety briefings, continuous hazard assessments, proper waste management, dust control and protection of surrounding waterways and green spaces.</p></article><article><Leaf/><h3>Community impact</h3><p>We prioritize local employment, practical internship opportunities for civil engineering and TVET students in Jimma, and support for school renovations, clean-water access and public environmental greening initiatives.</p></article></div></div></section>
 
-      <section className="values-section"><div className="wrap"><div className="eyebrow light"><span/> WHAT GUIDES US</div><h2>Our values are<br/><em>how we build.</em></h2><div className="values-grid">{values.map((v,i)=><article key={v.title}><span>0{i+1}</span><h3>{v.title}</h3><p>{v.desc}</p></article>)}</div></div></section>
+      <section className="values-section"><div className="wrap"><div className="eyebrow light"><span/> {tr('WHAT GUIDES US')}</div><h2>{tr('Our values are')}<br/><em>{tr('how we build.')}</em></h2><div className="values-grid">{values.map((v,i)=><article key={v.title}><span>0{i+1}</span><h3>{tr(v.title)}</h3><p>{v.desc}</p></article>)}</div></div></section>
 
-      <section className="opportunities section-pad"><div className="wrap opportunity-grid"><article><div className="eyebrow"><span/> SUPPLIERS & SUBCONTRACTORS</div><h2>Let's build<br/><em>strong partnerships.</em></h2><p>We welcome qualified material suppliers, equipment lessors and specialized subcontractors to register in our vendor database. Please send your company profile, valid trade license and tax clearance.</p><a className="button button-dark" href="mailto:procurement@ncconstruction.et">Contact procurement <ArrowUpRight size={17}/></a></article><article><div className="eyebrow"><span/> CAREERS AT NC</div><h2>Build your<br/><em>career with us.</em></h2><p>Join a team where your engineering skills help build community landmarks. We recruit civil engineers, site supervisors, quantity surveyors, heavy machinery operators and safety officers.</p><a className="button button-dark" href="mailto:careers@ncconstruction.et">Send your CV <ArrowUpRight size={17}/></a></article></div></section>
+      <section className="opportunities section-pad"><div className="wrap opportunity-grid"><article><div className="eyebrow"><span/> {tr('SUPPLIERS & SUBCONTRACTORS')}</div><h2>{tr("Let's build")}<br/><em>{tr('strong partnerships.')}</em></h2><p>We welcome qualified material suppliers, equipment lessors and specialized subcontractors to register in our vendor database. Please send your company profile, valid trade license and tax clearance.</p><a className="button button-dark" href="mailto:procurement@ncconstruction.et"{tr('Contact procurement')} <ArrowUpRight size={17}/></a></article><article><div className="eyebrow"><span/> {tr('CAREERS AT NC')}</div><h2>{tr('Build your')}<br/><em>{tr('career with us.')}</em></h2><p>Join a team where your engineering skills help build community landmarks. We recruit civil engineers, site supervisors, quantity surveyors, heavy machinery operators and safety officers.</p><a className="button button-dark" href="mailto:careers@ncconstruction.et">{tr('Send your CV')} <ArrowUpRight size={17}/></a></article></div></section>
 
-      <section className="contact section-pad" id="contact"><div className="wrap contact-grid"><div className="contact-copy"><div className="eyebrow light"><span/> CONTACT NC CONSTRUCTION</div><h2>Let's build<br/>what comes <em>next.</em></h2><p>Contact our Jimma head office for project enquiries, tenders, partnerships and general information.</p><div className="contact-details"><div><MapPin/><span><small>HEAD OFFICE</small><b>Near Jimma City Commercial Center, 3rd Floor, Jimma, Oromia, Ethiopia</b></span></div><div><Phone/><span><small>PHONE</small><b>+251 47 111 4820 / +251 91 780 4512</b></span></div><div><Mail/><span><small>GENERAL INQUIRIES</small><b>info@ncconstruction.et</b></span></div><div><Clock3/><span><small>WORKING HOURS</small><b>Monday – Saturday, 8:00 AM – 5:30 PM</b></span></div></div></div>
-        <form className="contact-form" onSubmit={submit}><div className="form-heading"><span>PROJECT ENQUIRY</span><small>Fields marked * are required</small></div><div className="form-row"><label>Your name *<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Full name"/></label><label>Email address *<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@example.com"/></label></div><div className="form-row"><label>Phone number<input value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="+251 ..."/></label><label>I'm interested in<select value={form.service} onChange={e=>setForm({...form,service:e.target.value})}><option>Building construction</option><option>Civil & road infrastructure</option><option>Water & sanitation</option><option>Renovation & structural upgrades</option><option>Tenders & partnerships</option><option>Careers</option><option>Other</option></select></label></div><label>Tell us about your enquiry *<textarea required rows="4" value={form.message} onChange={e=>setForm({...form,message:e.target.value})} placeholder="Share a few details about your project or enquiry..."/></label><button className="button button-lime form-submit" type="submit">Prepare email draft <ArrowUpRight size={17}/></button>{sent&&<p className="form-feedback" role="status">Your email app should open with a pre-filled enquiry. Review the details and send it from your email account. If no email app opens, contact info@ncconstruction.et directly.</p>}<small className="form-privacy">Your information is used to respond to your enquiry.</small></form>
+      <section className="contact section-pad" id="contact"><div className="wrap contact-grid"><div className="contact-copy"><div className="eyebrow light"><span/> {tr('CONTACT NC CONSTRUCTION')}</div><h2>{tr("Let's build")}<br/>{tr('what comes')} <em>{tr('next.')}</em></h2><p>Contact our Jimma head office for project enquiries, tenders, partnerships and general information.</p><div className="contact-details"><div><MapPin/><span><small>{tr('HEAD OFFICE')}</small><b>Near Jimma City Commercial Center, 3rd Floor, Jimma, Oromia, Ethiopia</b></span></div><div><Phone/><span><small>{tr('PHONE')}</small><b>+251 47 111 4820 / +251 91 780 4512</b></span></div><div><Mail/><span><small>{tr('GENERAL INQUIRIES')}</small><b>info@ncconstruction.et</b></span></div><div><Clock3/><span><small>{tr('WORKING HOURS')}</small><b>Monday – Saturday, 8:00 AM – 5:30 PM</b></span></div></div></div>
+        <form className="contact-form" onSubmit={submit}><div className="form-heading"><span>{tr('PROJECT ENQUIRY')}</span><small>{tr('Fields marked * are required')}</small></div><div className="form-row"><label>{tr('Your name *')}<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder={tr('Full name')}/></label><label>{tr('Email address *')}<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@example.com"/></label></div><div className="form-row"><label>{tr('Phone number')}<input value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="+251 ..."/></label><label>{tr("I'm interested in")}<select value={form.service} onChange={e=>setForm({...form,service:e.target.value})}><option>Building construction</option><option>Civil & road infrastructure</option><option>Water & sanitation</option><option>Renovation & structural upgrades</option><option>Tenders & partnerships</option><option>Careers</option><option>Other</option></select></label></div><label>{tr('Tell us about your enquiry *')}<textarea required rows="4" value={form.message} onChange={e=>setForm({...form,message:e.target.value})} placeholder={tr('Share a few details about your project or enquiry...')}/></label><button className="button button-lime form-submit" type="submit"{tr('Prepare email draft')} <ArrowUpRight size={17}/></button>{sent&&<p className="form-feedback" role="status">Your email app should open with a pre-filled enquiry. Review the details and send it from your email account. If no email app opens, contact info@ncconstruction.et directly.</p>}<small className="form-privacy">{tr('Your information is used to respond to your enquiry.')}</small></form>
       </div></section>
     </main>
 
-    <footer className="footer"><div className="wrap footer-main"><a className="brand footer-brand" href="#home"><span className="brand-mark"><span>NC</span><i/></span><span className="brand-copy"><b>NC<span>.</span></b><small>CONSTRUCTION</small></span></a><p>Building the foundations<br/>of tomorrow in Ethiopia.</p><div className="footer-links"><a href="#about">About</a><a href="#services">Services</a><a href="#projects">Projects</a><a href="#quality">Quality & HSE</a><a href="#contact">Contact</a></div><div className="footer-contact"><a href="mailto:info@ncconstruction.et">info@ncconstruction.et</a><a href="mailto:projects@ncconstruction.et">Tenders & partnerships</a><a href="mailto:media@ncconstruction.et">Media & press</a></div></div><div className="wrap footer-bottom"><span>© {new Date().getFullYear()} NC Construction. All rights reserved.</span><span>Jimma, Oromia, Ethiopia</span></div></footer>
+    <footer className="footer"><div className="wrap footer-main"><a className="brand footer-brand" href="#home"><span className="brand-mark"><span>NC</span><i/></span><span className="brand-copy"><b>NC<span>.</span></b><small>CONSTRUCTION</small></span></a><p>{tr('Building the foundations of tomorrow')}<br/>of tomorrow in Ethiopia.</p><div className="footer-links"><a href="#about">{tr('About')}</a><a href="#services">{tr('Services')}</a><a href="#projects">{tr('Projects')}</a><a href="#quality">{tr('Quality & HSE')}</a><a href="#contact">{tr('Contact')}</a></div><div className="footer-contact"><a href="mailto:info@ncconstruction.et">info@ncconstruction.et</a><a href="mailto:projects@ncconstruction.et">{tr('Tenders & partnerships')}</a><a href="mailto:media@ncconstruction.et">{tr('Media & press')}</a></div></div><div className="wrap footer-bottom"><span>© {new Date().getFullYear()} NC Construction. All rights reserved.</span><span>Jimma, Oromia, Ethiopia</span></div></footer>
   </>
 }
 
