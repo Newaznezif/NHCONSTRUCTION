@@ -379,8 +379,8 @@ const siteTranslations = {
     'Commitment to code compliance':'የግንባታ ደንቦችን የመከተል ቁርጠኝነት',
     'Serving Oromia & nationwide':'በኦሮሚያና በመላው ኢትዮጵያ እናገለግላለን',
     'ABOUT NC CONSTRUCTION':'ስለ NC CONSTRUCTION',
-    '{tr('Built on trust.')}':'በእምነት ላይ የተመሠረተ።',
-    '{tr('Driven by community.')}':'በማኅበረሰብ የሚመራ።',
+    '{tr('{tr('Built on trust.')}')}':'በእምነት ላይ የተመሠረተ።',
+    '{tr('{tr('Driven by community.')}')}':'በማኅበረሰብ የሚመራ።',
     'Start a conversation':'ውይይት ይጀምሩ',
     'OUR VISION':'ራዕያችን',
     'To be one of Ethiopia’s most respected and reliable construction brands.':'በኢትዮጵያ ከታመኑና ከተከበሩ የግንባታ ብራንዶች አንዱ መሆን።',
@@ -533,12 +533,17 @@ const siteTranslations = {
 }
 const translateSite = (language, phrase) => siteTranslations[language]?.[phrase] || phrase
 
+const siteTranslations = {"am":{"ABOUT NC CONSTRUCTION":"ስለ NC CONSTRUCTION","Built on trust.":"በእምነት ላይ የተመሠረተ።","Driven by community.":"በማኅበረሰብ የሚመራ።","OUR VISION":"ራዕያችን","OUR MISSION":"ተልዕኳችን","OUR CAPABILITIES":"የሥራ አቅማችን","Infrastructure for":"ለዕለታዊ","everyday progress.":"እድገት መሠረተ ልማት።","Building Construction":"የሕንፃ ግንባታ","Civil & Road Infrastructure":"ሲቪልና የመንገድ መሠረተ ልማት","Water & Sanitation Works":"የውሃና የንፅህና ሥራዎች","Renovation & Structural Upgrades":"እድሳትና የመዋቅር ማሻሻያ","IMMERSIVE 3D EXPERIENCE":"መሳጭ የ3D ተሞክሮ","Step inside.":"ወደ ውስጥ ይግቡ።","Explore every floor.":"እያንዳንዱን ፎቅ ይመርምሩ።","Exterior view":"የውጭ እይታ","Enter building":"ወደ ሕንፃው ይግቡ","SELECT FLOOR":"ፎቅ ይምረጡ","OUR PROJECTS":"ፕሮጀክቶቻችን","TECHNICAL CAPACITY":"የቴክኒክ አቅም","LEADERSHIP & CAPACITY":"አመራርና አቅም","QUALITY, SAFETY & SUSTAINABILITY":"ጥራት፣ ደህንነትና ዘላቂነት","WHAT GUIDES US":"የሚመሩን እሴቶች","SUPPLIERS & SUBCONTRACTORS":"አቅራቢዎችና ንዑስ ተቋራጮች","CAREERS AT NC":"በNC የሥራ ዕድሎች","CONTACT NC CONSTRUCTION":"NC CONSTRUCTIONን ያግኙ","HEAD OFFICE":"ዋና መሥሪያ ቤት","PHONE":"ስልክ","WORKING HOURS":"የሥራ ሰዓት","PROJECT ENQUIRY":"የፕሮጀክት ጥያቄ","Your name *":"ስም *","Email address *":"ኢሜይል አድራሻ *","Phone number":"ስልክ ቁጥር","Prepare email draft":"የኢሜይል ረቂቅ ያዘጋጁ","About":"ስለ እኛ","Services":"አገልግሎቶች","Projects":"ፕሮጀክቶች","Contact":"ያግኙን"},"om":{"ABOUT NC CONSTRUCTION":"WAA’EE NC CONSTRUCTION","Built on trust.":"Amanamummaa irratti ijaarame.","Driven by community.":"Hawaasaan kan hoogganamu.","OUR VISION":"MUL’ATA KEENYA","OUR MISSION":"ERGAMA KEENYA","OUR CAPABILITIES":"DANDEETTII KEENYA","Infrastructure for":"Bu’uuraalee misoomaa","everyday progress.":"guyyaa guyyaan guddinaaf.","Building Construction":"Ijaarsa Gamoo","Civil & Road Infrastructure":"Bu’uuraalee Siiviilii fi Daandii","Water & Sanitation Works":"Hojii Bishaanii fi Qulqullinaa","Renovation & Structural Upgrades":"Haaromsa fi Fooyya’iinsa Caasaa","IMMERSIVE 3D EXPERIENCE":"MUUXANNOO 3D","Step inside.":"Keessa seenaa.","Explore every floor.":"Darbii hunda daawwadhaa.","Exterior view":"Mul’ata alaa","Enter building":"Gamoo keessa seenaa","SELECT FLOOR":"DARBII FILADHAA","OUR PROJECTS":"PIROJEKTOOTA KEENYA","TECHNICAL CAPACITY":"DANDEETTII TEKNIKAA","LEADERSHIP & CAPACITY":"HOGGANSA FI DANDEETTII","QUALITY, SAFETY & SUSTAINABILITY":"QULQULLINA, NAGEENYA FI ITTI FUFINSAA","WHAT GUIDES US":"WANTI NU QAJEECHU","SUPPLIERS & SUBCONTRACTORS":"DHIYEESSITOO FI KONTRAAKTAROTA XIQQAA","CAREERS AT NC":"CARAA HOOJII NC","CONTACT NC CONSTRUCTION":"NC CONSTRUCTION QUNNAMAA","HEAD OFFICE":"WAJJIRA MUUMMEE","PHONE":"BILBILA","WORKING HOURS":"SA’AATII HOJII","PROJECT ENQUIRY":"GAFFII PIROJEKTII","Your name *":"Maqaa keessan *","Email address *":"Teessoo imeelii *","Phone number":"Lakkoofsa bilbilaa","Prepare email draft":"Qabiyyee imeelii qopheessaa","About":"Waa’ee","Services":"Tajaajiloota","Projects":"Pirojektoota","Contact":"Nu qunnamaa"}};
+const translateSite = (language, phrase) => siteTranslations[language]?.[phrase] || phrase;
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [language, setLanguage] = useState('en')
   useEffect(() => { document.documentElement.lang = language }, [language])
+  useEffect(() => { document.documentElement.lang = language }, [language])
   const [darkMode, setDarkMode] = useState(false)
   const t = uiText[language]
+  const tr = (phrase) => translateSite(language, phrase)
   const tr = (phrase) => translateSite(language, phrase)
   useEffect(() => {
     document.documentElement.dataset.theme = darkMode ? 'dark' : 'light'
