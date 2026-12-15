@@ -4,6 +4,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js'
 import { ArrowUpRight, ArrowRight, Menu, X, Sun, Moon, Building2, HardHat, Ruler, ShieldCheck, MapPin, Phone, Mail, Clock3, CheckCircle2, Droplets, Truck, GraduationCap, Leaf, FileText, Users, BriefcaseBusiness } from 'lucide-react'
 
+const HERO_VIDEOS = [
+  'https://raw.githubusercontent.com/Newaznezif/NHCONSTRUCTION/main/12351374_3840_2160_30fps.mp4',
+  'https://raw.githubusercontent.com/Newaznezif/NHCONSTRUCTION/main/6164052-hd_1920_1080_30fps.mp4',
+]
+
 const services = [
   { n: '01', icon: Building2, title: 'Building Construction', desc: 'Commercial complexes, institutional facilities, educational campuses, healthcare centers and residential developments.' },
   { n: '02', icon: Ruler, title: 'Civil & Road Infrastructure', desc: 'Urban road networks, drainage systems, culverts, bridges and site earthworks.' },
@@ -384,6 +389,14 @@ const translateSite = (language, phrase) => siteTranslations[language]?.[phrase]
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const heroVideoRef = useRef(null)
+  const [heroVideoIndex, setHeroVideoIndex] = useState(0)
+  useEffect(() => {
+    const video = heroVideoRef.current
+    if (!video) return
+    video.load()
+    video.play().catch(() => {})
+  }, [heroVideoIndex])
   const [language, setLanguage] = useState(() => localStorage.getItem('nc-site-language') || 'en')
   useEffect(() => { document.documentElement.lang = language; localStorage.setItem('nc-site-language', language) }, [language])
   const [darkMode, setDarkMode] = useState(false)
@@ -419,10 +432,7 @@ function App() {
 
     <main>
       <section className="hero" id="home">
-        <video className="hero-video" autoPlay muted loop playsInline preload="auto" aria-label="Construction workers and heavy machinery operating at an active building site" onCanPlay={(event) => { event.currentTarget.play().catch(() => {}); }}>
-          <source src="https://videos.pexels.com/video-files/5348781/5348781-hd_1920_1080_25fps.mp4" type="video/mp4"/>
-          <source src="https://videos.pexels.com/video-files/5372049/5372049-hd_1920_1080_25fps.mp4" type="video/mp4"/>
-        </video><div className="hero-shade" />
+        <video ref={heroVideoRef} className="hero-video" src={HERO_VIDEOS[heroVideoIndex]} autoPlay muted playsInline preload="auto" aria-label="NH Construction project footage playing continuously" onCanPlay={(event) => { event.currentTarget.play().catch(() => {}); }} onEnded={() => setHeroVideoIndex(index => (index + 1) % HERO_VIDEOS.length)} /><div className="hero-shade" />
         <div className="hero-content wrap">
           <div className="eyebrow light"><span /> {t.eyebrow}</div>
           <h1>{t.titleStart}<br/><em>{t.titleAccent}</em>{t.titleEnd}</h1>
