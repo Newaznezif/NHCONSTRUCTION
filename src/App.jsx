@@ -419,7 +419,7 @@ function App() {
 
     <main>
       <section className="hero" id="home">
-        <video className="hero-video" autoPlay muted loop playsInline preload="metadata" poster="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=2200&q=90" aria-label="Looping footage of construction workers and heavy machinery at an active building site">
+        <video className="hero-video" autoPlay muted loop playsInline preload="auto" aria-label="Construction workers and heavy machinery operating at an active building site" onCanPlay={(event) => { event.currentTarget.play().catch(() => {}); }}>
           <source src="https://videos.pexels.com/video-files/5348781/5348781-hd_1920_1080_25fps.mp4" type="video/mp4"/>
           <source src="https://videos.pexels.com/video-files/5372049/5372049-hd_1920_1080_25fps.mp4" type="video/mp4"/>
         </video><div className="hero-shade" />
