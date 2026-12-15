@@ -47,20 +47,121 @@ function InteractiveModel() {
     scene.fog = new THREE.Fog(0xe9eee9, 42, 100)
     const camera = new THREE.PerspectiveCamera(58, host.clientWidth / host.clientHeight, 0.1, 180)
     camera.position.set(30, 23, 32)
+    const renderFallback = (error) => {
+      console.warn('NC Construction: WebGL unavailable; showing the accessible architectural preview.', error || '')
+      const shell = host.closest('.walkthrough-shell')
+      if (shell) shell.classList.add('webgl-fallback-active')
+      host.innerHTML = `
+        <div class="nc-webgl-fallback" role="region" aria-label="Interactive architectural preview">
+          <style>
+            .webgl-fallback-active .walkthrough-toolbar,.webgl-fallback-active .walkthrough-controls{display:none!important}
+            .nc-webgl-fallback{height:100%;min-height:430px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:radial-gradient(ellipse at 50% 65%,#dce2d3 0%,#e9eee9 68%);color:#26382e;overflow:hidden;font-family:Manrope,Arial,sans-serif}
+            .nc-fallback-note{position:absolute;top:16px;left:18px;right:18px;text-align:center;font-size:10px;line-height:1.5;color:#536456}
+            .nc-fallback-stage{height:235px;width:min(100%,430px);display:grid;place-items:center;perspective:850px;touch-action:pan-y;cursor:grab}
+            .nc-fallback-stage:active{cursor:grabbing}
+            .nc-fallback-building{position:relative;width:190px;height:170px;transform-style:preserve-3d;transform:rotateX(-16deg) rotateY(-28deg);transition:transform .08s linear;filter:drop-shadow(18px 20px 12px #26382e30)}
+            .nc-fallback-front{position:absolute;inset:0;background:linear-gradient(90deg,#b9c7b8,#eef0e8 20%,#dce5d9);border:2px solid #829385;transform:translateZ(35px);display:flex;flex-direction:column;justify-content:flex-end;padding:8px;gap:5px}
+            .nc-fallback-floor{height:30px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;border-bottom:2px solid #9da99b;padding:3px 0}
+            .nc-fallback-floor i{background:linear-gradient(135deg,#8fb7b8,#294b4c);border:2px solid #f1f2e8;box-shadow:inset 0 0 8px #c5e0d8}
+            .nc-fallback-roof{position:absolute;top:-35px;left:0;width:190px;height:70px;background:#64765c;border:2px solid #53664e;transform:rotateX(90deg);transform-origin:center bottom}
+            .nc-fallback-side{position:absolute;left:190px;top:0;width:70px;height:170px;background:#899a86;border:2px solid #748575;transform:rotateY(90deg) translateZ(-35px);transform-origin:left center;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;gap:5px}
+            .nc-fallback-side i{height:30px;background:#416667;border:2px solid #e8eee5}
+            .nc-fallback-base{position:absolute;left:50%;bottom:-36px;width:265px;height:70px;transform:translateX(-50%) rotateX(90deg) translateZ(-35px);background:#b6c0ae;border:1px solid #899787}
+            .nc-fallback-title{font-size:11px;font-weight:800;letter-spacing:1.2px;text-align:center}
+            .nc-fallback-caption{font-size:10px;color:#657365;text-align:center}
+            .nc-fallback-pickers{display:flex;flex-direction:column;align-items:center;gap:9px;width:100%;max-width:620px}
+            .nc-fallback-label{font-size:9px;font-weight:800;letter-spacing:1.2px;color:#526353}
+            .nc-fallback-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+            .nc-fallback-buttons button{border:1px solid #aab7a7;background:#f7f8f3;color:#34463e;padding:8px 11px;font:700 10px Manrope,Arial,sans-serif;cursor:pointer}
+            .nc-fallback-buttons button[aria-pressed="true"]{background:#344b3d;color:#fff;border-color:#344b3d}
+            .nc-fallback-selected{font-size:10px;font-weight:700;color:#34463e;text-align:center}
+            @media(max-width:640px){.nc-webgl-fallback{min-height:410px;padding:18px 12px}.nc-fallback-stage{height:205px;transform:scale(.88)}.nc-fallback-note{font-size:9px}}
+          </style>
+          <div class="nc-fallback-note">Your browser or device has WebGL turned off. This lightweight architectural preview works without changing browser settings.</div>
+          <div class="nc-fallback-stage" aria-label="Drag to rotate the building preview">
+            <div class="nc-fallback-building">
+              <div class="nc-fallback-roof"></div><div class="nc-fallback-side"><i></i><i></i><i></i><i></i></div>
+              <div class="nc-fallback-front">
+                <div class="nc-fallback-floor"><i></i><i></i><i></i><i></i></div>
+                <div class="nc-fallback-floor"><i></i><i></i><i></i><i></i></div>
+                <div class="nc-fallback-floor"><i></i><i></i><i></i><i></i></div>
+                <div class="nc-fallback-floor"><i></i><i></i><i></i><i></i></div>
+              </div><div class="nc-fallback-base"></div>
+            </div>
+          </div>
+          <div class="nc-fallback-title">FOUR-STOREY COMMERCIAL BUILDING</div>
+          <div class="nc-fallback-caption">Drag the model to rotate · Select a floor and room below</div>
+          <div class="nc-fallback-pickers">
+            <div class="nc-fallback-label">SELECT FLOOR</div>
+            <div class="nc-fallback-buttons nc-fallback-floors">
+              <button type="button" data-floor="1" aria-pressed="true">Floor 01</button><button type="button" data-floor="2" aria-pressed="false">Floor 02</button><button type="button" data-floor="3" aria-pressed="false">Floor 03</button><button type="button" data-floor="4" aria-pressed="false">Floor 04</button>
+            </div>
+            <div class="nc-fallback-label">EXPLORE SPACES</div>
+            <div class="nc-fallback-buttons nc-fallback-rooms"></div>
+            <div class="nc-fallback-selected" aria-live="polite">Floor 01 · Reception</div>
+          </div>
+        </div>`
+      const rooms = {
+        1:['Reception','Main Lobby','Conference Room','Open Office','Private Office','Restroom'],
+        2:['Design Studio','Project Office','Meeting Room','Engineering Office','Director Office','Restroom'],
+        3:['Training Room','Collaboration Hub','Boardroom','Research Office','Staff Lounge','Restroom'],
+        4:['Executive Suite','Executive Office','Client Lounge','Planning Office','Roof Terrace Access','Restroom']
+      }
+      let selectedFloor = 1
+      let selectedRoom = rooms[1][0]
+      const roomButtons = host.querySelector('.nc-fallback-rooms')
+      const selectedLabel = host.querySelector('.nc-fallback-selected')
+      const drawRooms = () => {
+        roomButtons.innerHTML = ''
+        rooms[selectedFloor].forEach(name => {
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.textContent = name
+          button.setAttribute('aria-pressed', String(name === selectedRoom))
+          button.addEventListener('click', () => {
+            selectedRoom = name
+            drawRooms()
+            selectedLabel.textContent = `Floor 0${selectedFloor} · ${selectedRoom}`
+          })
+          roomButtons.appendChild(button)
+        })
+        selectedLabel.textContent = `Floor 0${selectedFloor} · ${selectedRoom}`
+      }
+      host.querySelectorAll('[data-floor]').forEach(button => button.addEventListener('click', () => {
+        selectedFloor = Number(button.dataset.floor)
+        selectedRoom = rooms[selectedFloor][0]
+        host.querySelectorAll('[data-floor]').forEach(item => item.setAttribute('aria-pressed', String(item === button)))
+        drawRooms()
+      }))
+      drawRooms()
+      const stage = host.querySelector('.nc-fallback-stage')
+      const model = host.querySelector('.nc-fallback-building')
+      let dragging = false, startX = 0, startY = 0, rotationX = -16, rotationY = -28
+      stage.addEventListener('pointerdown', event => {
+        dragging = true; startX = event.clientX; startY = event.clientY
+        stage.setPointerCapture(event.pointerId)
+      })
+      stage.addEventListener('pointermove', event => {
+        if (!dragging) return
+        rotationY += (event.clientX - startX) * .65
+        rotationX = Math.max(-65, Math.min(25, rotationX + (event.clientY - startY) * .35))
+        startX = event.clientX; startY = event.clientY
+        model.style.transform = `rotateX(${rotationX}deg) rotateY(${rotationY}deg)`
+      })
+      const stopDrag = () => { dragging = false }
+      stage.addEventListener('pointerup', stopDrag)
+      stage.addEventListener('pointercancel', stopDrag)
+    }
     let renderer
     try {
       renderer = new THREE.WebGLRenderer({antialias:false, alpha:false, powerPreference:'default', failIfMajorPerformanceCaveat:false, depth:true, stencil:false, preserveDrawingBuffer:false})
     } catch (error) {
-      console.error('NC Construction 3D preview unavailable:', error)
-      const fallback = document.createElement('div')
-      fallback.textContent = 'The interactive 3D preview is unavailable in this browser. The rest of the website remains available.'
-      fallback.style.cssText = 'min-height:100%;display:grid;place-items:center;padding:32px;text-align:center;color:#34463e;font:600 14px/1.6 sans-serif;background:#e9eee9'
-      host.appendChild(fallback)
-      return () => { if (fallback.parentNode === host) host.removeChild(fallback) }
+      renderFallback(error)
+      return () => { if (host.closest('.walkthrough-shell')) host.closest('.walkthrough-shell').classList.remove('webgl-fallback-active'); host.innerHTML = '' }
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
     renderer.setSize(host.clientWidth, host.clientHeight)
-    renderer.shadowMap.enabled = true
+    renderer.shadowMap.enabled = false
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping
