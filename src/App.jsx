@@ -50,6 +50,7 @@ function InteractiveModel() {
     camera.position.set(30, 23, 32)
     const renderFallback = (error) => {
       console.warn('NC Construction: WebGL unavailable; showing the accessible architectural preview.', error || '')
+      engineRef.current = null
       const shell = host.closest('.walkthrough-shell')
       if (shell) shell.classList.add('webgl-fallback-active')
       host.innerHTML = `
@@ -78,7 +79,7 @@ function InteractiveModel() {
             .nc-fallback-selected{font-size:10px;font-weight:700;color:#34463e;text-align:center}
             @media(max-width:640px){.nc-webgl-fallback{min-height:410px;padding:18px 12px}.nc-fallback-stage{height:205px;transform:scale(.88)}.nc-fallback-note{font-size:9px}}
           </style>
-          <div class="nc-fallback-note">Your browser or device has WebGL turned off. This lightweight architectural preview works without changing browser settings.</div>
+          <div class="nc-fallback-note">The full 3D walkthrough is unavailable on this device. You can still explore the building preview using the floor and room selectors.</div>
           <div class="nc-fallback-stage" aria-label="Drag to rotate the building preview">
             <div class="nc-fallback-building">
               <div class="nc-fallback-roof"></div><div class="nc-fallback-side"><i></i><i></i><i></i><i></i></div>
