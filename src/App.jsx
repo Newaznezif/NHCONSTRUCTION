@@ -1,4 +1,7 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
+import * as THREE from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js'
 import { ArrowUpRight, ArrowRight, Menu, X, Building2, HardHat, Ruler, ShieldCheck, MapPin, Phone, Mail, Clock3, CheckCircle2, Droplets, Truck, GraduationCap, Leaf, FileText, Users, BriefcaseBusiness } from 'lucide-react'
 
 const services = [
@@ -23,46 +26,138 @@ const values = [
 
 
 function InteractiveModel() {
-  const [floors, setFloors] = useState(6)
-  const [rotation, setRotation] = useState({ x: -8, y: -28 })
-  const drag = useRef(null)
-  const startDrag = (e) => {
-    drag.current = { x: e.clientX, y: e.clientY, rotation }
-    e.currentTarget.setPointerCapture(e.pointerId)
+  const mountRef = useRef(null)
+  const engineRef = useRef(null)
+  const [mode, setMode] = useState('exterior')
+  const [floor, setFloor] = useState(1)
+  const [room, setRoom] = useState('Reception')
+  const [locked, setLocked] = useState(false)
+  const floors = 4
+  const roomMap = {
+    1: [{name:'Reception',x:-7,z:5},{name:'Main Lobby',x:0,z:5},{name:'Conference Room',x:7,z:5},{name:'Open Office',x:-7,z:-5},{name:'Private Office',x:2,z:-5},{name:'Restroom',x:8,z:-5}],
+    2: [{name:'Design Studio',x:-7,z:5},{name:'Project Office',x:0,z:5},{name:'Meeting Room',x:7,z:5},{name:'Engineering Office',x:-7,z:-5},{name:'Director Office',x:2,z:-5},{name:'Restroom',x:8,z:-5}],
+    3: [{name:'Training Room',x:-7,z:5},{name:'Collaboration Hub',x:0,z:5},{name:'Boardroom',x:7,z:5},{name:'Research Office',x:-7,z:-5},{name:'Staff Lounge',x:2,z:-5},{name:'Restroom',x:8,z:-5}],
+    4: [{name:'Executive Suite',x:-7,z:5},{name:'Executive Office',x:0,z:5},{name:'Client Lounge',x:7,z:5},{name:'Planning Office',x:-7,z:-5},{name:'Roof Terrace Access',x:2,z:-5},{name:'Restroom',x:8,z:-5}]
   }
-  const moveDrag = (e) => {
-    if (!drag.current) return
-    const dx = e.clientX - drag.current.x
-    const dy = e.clientY - drag.current.y
-    setRotation({ x: Math.max(-25, Math.min(18, drag.current.rotation.x - dy * 0.35)), y: drag.current.rotation.y + dx * 0.55 })
-  }
-  const stopDrag = () => { drag.current = null }
-  return <section className="model-section section-pad" aria-label="Interactive 3D building model">
-    <div className="wrap model-layout">
-      <div className="model-copy">
-        <div className="eyebrow"><span /> INTERACTIVE BUILDING MODEL</div>
-        <h2>See the structure<br/><em>from every angle.</em></h2>
-        <p>Explore a conceptual commercial building model inspired by the scale of our construction work. Drag to rotate the structure, or change the number of floors to explore different building configurations.</p>
-        <label className="floor-control">BUILDING HEIGHT <strong>{floors} FLOORS</strong><input type="range" min="3" max="9" value={floors} onChange={e => setFloors(Number(e.target.value))}/><span><small>3 floors</small><small>9 floors</small></span></label>
-        <button className="model-reset" onClick={() => setRotation({ x: -8, y: -28 })}>Reset view <ArrowUpRight size={15}/></button>
+  useEffect(() => {
+    const host = mountRef.current
+    if (!host) return
+    const scene = new THREE.Scene()
+    scene.background = new THREE.Color(0xe9eee9)
+    scene.fog = new THREE.Fog(0xe9eee9, 42, 100)
+    const camera = new THREE.PerspectiveCamera(58, host.clientWidth / host.clientHeight, 0.1, 180)
+    camera.position.set(30, 23, 32)
+    const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false})
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.setSize(host.clientWidth, host.clientHeight)
+    renderer.shadowMap.enabled = true
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    renderer.outputColorSpace = THREE.SRGBColorSpace
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.15
+    host.appendChild(renderer.domElement)
+    const hemi = new THREE.HemisphereLight(0xffffff,0x66705f,2.1); scene.add(hemi)
+    const sun = new THREE.DirectionalLight(0xfff2d9,3.1); sun.position.set(20,35,15); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); scene.add(sun)
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({color:0xcbd3c6,roughness:1})); ground.rotation.x=-Math.PI/2; ground.position.y=-.12; ground.receiveShadow=true; scene.add(ground)
+    const building = new THREE.Group(); scene.add(building)
+    const mats = {
+      concrete:new THREE.MeshStandardMaterial({color:0xd8d9d1,roughness:.86}),
+      wall:new THREE.MeshStandardMaterial({color:0xf0eee5,roughness:.9}),
+      dark:new THREE.MeshStandardMaterial({color:0x34463e,roughness:.65}),
+      glass:new THREE.MeshPhysicalMaterial({color:0x8fb7b8,metalness:.25,roughness:.13,transparent:true,opacity:.42,transmission:.12}),
+      wood:new THREE.MeshStandardMaterial({color:0x9a7653,roughness:.72}),
+      floor:new THREE.MeshStandardMaterial({color:0xb8b8a9,roughness:.9}),
+      green:new THREE.MeshStandardMaterial({color:0x82964b,roughness:.8})
+    }
+    const box=(parent,w,h,d,x,y,z,mat,cast=true)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m}
+    const floorHeight=3.6, width=24, depth=18, baseY=0
+    // Structural frame, floor plates, columns and glazed exterior facade.
+    for(let f=0;f<4;f++){
+      const y=baseY+f*floorHeight
+      box(building,width,.32,depth,0,y,0,mats.concrete)
+      for(const x of [-11.2,11.2]) for(const z of [-8.2,8.2]) box(building,.48,floorHeight,.48,x,y+floorHeight/2,z,mats.dark)
+      // Glazed front and rear elevations, broken by structural piers.
+      for(const z of [-9,9]){
+        box(building,width,.22,.35,0,y+floorHeight-.12,z,mats.dark)
+        for(let x=-10;x<=10;x+=2.5) box(building,.14,2.55,.18,x,y+1.75,z,mats.dark)
+        box(building,width-.3,2.55,.12,0,y+1.75,z,mats.glass,false)
+      }
+      // Side elevations
+      for(const x of [-12,12]){
+        box(building,.3,.2,depth,x,y+floorHeight-.12,0,mats.dark)
+        for(let z=-7.5;z<=7.5;z+=2.5) box(building,.18,2.55,.14,x,y+1.75,z,mats.dark)
+        box(building,.12,2.55,depth-.3,x,y+1.75,0,mats.glass,false)
+      }
+      // Interior room dividers, with open door gaps between sections.
+      const roomY=y+1.65
+      for(const z of [0]){
+        box(building,7,.0+2.9,.16,-8,roomY,z,mats.wall)
+        box(building,5,2.9,.16,9.5,roomY,z,mats.wall)
+        box(building,5.7,2.9,.16,-2.7,roomY,z,mats.wall)
+        box(building,3.3,2.9,.16,5.8,roomY,z,mats.wall)
+      }
+      // Core and service rooms; openings are intentionally left as doorways.
+      box(building,.18,2.9,5.8,-4,roomY,-5.8,mats.wall)
+      box(building,4.2,2.9,.18,8.9,roomY,-3.3,mats.wall)
+      box(building,4.2,2.9,.18,8.9,roomY,-8.2,mats.wall)
+      box(building,3.4,2.9,.18,-8.3,roomY,5.8,mats.wall)
+      // Stair/lift core
+      box(building,2.8,2.9,.2,0,roomY,-7.8,mats.dark)
+      box(building,.2,2.9,3.4,1.4,roomY,-6.1,mats.dark)
+      // Interior finish details: ceiling lights and selected furniture.
+      for(const x of [-8,0,8]) for(const z of [-5,5]) {
+        const light=new THREE.PointLight(0xffe8c2,8,7); light.position.set(x,y+3.1,z); building.add(light)
+        box(building,1.5,.06,.16,x,y+3.32,z,mats.concrete,false)
+      }
+      if(f===0){
+        box(building,4,.78,1.2,-7,y+.72,5.8,mats.wood)
+        box(building,2.2,.75,1,1,y+.7,5.8,mats.dark)
+      } else {
+        for(const x of [-8,0,8]) box(building,2.8,.78,1.2,x,y+.72,5.8,mats.wood)
+      }
+      // Floor-edge fascia
+      box(building,width,.18,.42,0,y+floorHeight-.28,9.1,mats.dark)
+    }
+    // Roof canopy, parapet and entrance canopy.
+    box(building,width+.5,.35,depth+.5,0,4*floorHeight,0,mats.dark)
+    box(building,8,.35,3,0,.25,10,mats.dark)
+    for(let x=-3;x<=3;x+=3) box(building,.12,2.8,.12,x,1.4,9.2,mats.dark)
+    // Landscape planters and approach path.
+    for(const x of [-16,16]) {box(building,3,.65,3,x,.3,2,mats.green); for(const dx of [-.7,0,.7]){const tree=new THREE.Mesh(new THREE.SphereGeometry(.7,12,10),new THREE.MeshStandardMaterial({color:0x68865b}));tree.position.set(x+dx,1.4,2);building.add(tree)}}
+    const orbit=new OrbitControls(camera,renderer.domElement); orbit.enableDamping=true; orbit.target.set(0,6,0); orbit.maxPolarAngle=Math.PI*.49; orbit.minDistance=15; orbit.maxDistance=65
+    const pointer=new PointerLockControls(camera,renderer.domElement)
+    const keys={}
+    const onKeyDown=e=>{keys[e.code]=true}; const onKeyUp=e=>{keys[e.code]=false}
+    const onLock=()=>setLocked(true); const onUnlock=()=>setLocked(false)
+    window.addEventListener('keydown',onKeyDown); window.addEventListener('keyup',onKeyUp); pointer.addEventListener('lock',onLock); pointer.addEventListener('unlock',onUnlock)
+    let activeMode='exterior', activeFloor=1
+    const enter=(f=1)=>{activeMode='interior';activeFloor=f;orbit.enabled=false;pointer.unlock();camera.position.set(-7, (f-1)*floorHeight+1.65, 5);camera.lookAt(-7,(f-1)*floorHeight+1.65,-2)}
+    const exit=()=>{activeMode='exterior';pointer.unlock();orbit.enabled=true;camera.position.set(30,23,32);orbit.target.set(0,6,0);orbit.update()}
+    const teleport=(x,z)=>{camera.position.set(x,(activeFloor-1)*floorHeight+1.65,z);camera.lookAt(x, (activeFloor-1)*floorHeight+1.65,z-3)}
+    engineRef.current={enter,exit,teleport,renderer,scene,camera,orbit,pointer}
+    let frame
+    const tick=()=>{frame=requestAnimationFrame(tick);if(activeMode==='exterior')orbit.update();else{const speed=.12;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);if(forward||side){const dir=new THREE.Vector3();camera.getWorldDirection(dir);dir.y=0;dir.normalize();const right=new THREE.Vector3().crossVectors(dir,camera.up).negate();camera.position.addScaledVector(dir,forward*speed);camera.position.addScaledVector(right,side*speed);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-10.8,10.8);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-7.8,7.8)}camera.position.y=(activeFloor-1)*floorHeight+1.65}renderer.render(scene,camera)}
+    tick()
+    const resize=()=>{if(!host.isConnected)return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
+    const observer=new ResizeObserver(resize);observer.observe(host)
+    return ()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('keydown',onKeyDown);window.removeEventListener('keyup',onKeyUp);pointer.removeEventListener('lock',onLock);pointer.removeEventListener('unlock',onUnlock);orbit.dispose();renderer.dispose();if(renderer.domElement.parentNode===host)host.removeChild(renderer.domElement);scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});engineRef.current=null}
+  },[])
+  const goInside=()=>{setMode('interior');engineRef.current?.enter(floor)}
+  const goOutside=()=>{setMode('exterior');engineRef.current?.exit()}
+  const chooseFloor=f=>{setFloor(f);setRoom(roomMap[f][0].name);if(mode==='interior')engineRef.current?.enter(f)}
+  const chooseRoom=r=>{setRoom(r.name);engineRef.current?.teleport(r.x,r.z)}
+  return <section className="model-section section-pad" aria-label="Interactive 3D building walkthrough">
+    <div className="wrap">
+      <div className="model-heading"><div><div className="eyebrow"><span/> IMMERSIVE 3D EXPERIENCE</div><h2>Step inside.<br/><em>Explore every floor.</em></h2></div><p>Explore an original, illustrative four-storey commercial building. Rotate the exterior, enter the interior, and navigate its rooms and shared spaces.</p></div>
+      <div className="walkthrough-shell">
+        <div className="walkthrough-toolbar"><div className="walkthrough-tabs"><button className={mode==='exterior'?'active':''} onClick={goOutside}>Exterior view</button><button className={mode==='interior'?'active':''} onClick={goInside}>Enter building</button></div><div className="walkthrough-status">{mode==='exterior'?'ORBIT · DRAG TO ROTATE':'INTERIOR · FIRST-PERSON VIEW'}</div></div>
+        <div className="walkthrough-canvas" ref={mountRef}><div className="walkthrough-overlay">{mode==='exterior'?'Drag to orbit · Scroll to zoom':'Click inside to look around · WASD / arrow keys to walk'}</div>{mode==='interior'&&<button className="walkthrough-look" onClick={()=>engineRef.current?.pointer.lock()}>Enable 360° look</button>}</div>
+        <div className="walkthrough-controls"><div className="floor-picker"><span>SELECT FLOOR</span>{[1,2,3,4].map(f=><button key={f} className={floor===f?'selected':''} onClick={()=>chooseFloor(f)}>0{f}</button>)}</div><div className="room-picker"><span>EXPLORE ROOMS · FLOOR {floor}</span><div>{roomMap[floor].map(r=><button key={r.name} className={room===r.name?'selected':''} onClick={()=>{if(mode==='exterior')goInside();chooseRoom(r)}}>{r.name}</button>)}</div></div><button className="walkthrough-exit" onClick={mode==='exterior'?goInside:goOutside}>{mode==='exterior'?'Enter walkthrough':'Back outside'} <ArrowUpRight size={15}/></button></div>
       </div>
-      <div className="model-stage" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag} role="img" aria-label={floors + '-storey conceptual 3D building. Drag to rotate.'}>
-        <div className="model-hint"><span>↔</span> DRAG TO ROTATE</div>
-        <div className="model-ground"></div>
-        <div className="model-rotator" style={{ transform: 'rotateX(' + rotation.x + 'deg) rotateY(' + rotation.y + 'deg)' }}>
-          <div className="model-building" style={{ height: (floors * 31) + 'px' }}>
-            <div className="model-front"><div className="model-roofline"></div>{Array.from({length:floors},(_,i)=><div className="model-floor" key={i}><i/><i/><i/><i/></div>)}<div className="model-entry"><i/><i/></div></div>
-            <div className="model-side">{Array.from({length:floors},(_,i)=><div className="model-side-floor" key={i}><i/><i/></div>)}</div>
-            <div className="model-roof"></div>
-          </div>
-          <div className="model-base"></div>
-        </div>
-        <div className="model-ground-label">NC / CONCEPTUAL STRUCTURE</div>
-      </div>
+      <p className="walkthrough-disclaimer">Illustrative architectural concept created for website demonstration. It is not an as-built model or a representation of an approved NC Construction project. Room layouts and dimensions are indicative.</p>
     </div>
   </section>
 }
-
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [form, setForm] = useState({ name: '', email: '', phone: '', service: 'Building construction', message: '' })
