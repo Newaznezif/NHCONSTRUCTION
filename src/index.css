@@ -66,7 +66,7 @@
 .walkthrough-exit{display:flex;align-items:center;gap:10px;background:#d4ed62;color:#172820;border:0;padding:13px 15px;font-size:9px;font-weight:800;cursor:pointer;white-space:nowrap}
 .walkthrough-disclaimer{font-size:9px;line-height:1.7;color:#778277;margin:14px 0 0}
 @media(max-width:900px){.walkthrough-controls{grid-template-columns:1fr auto}.room-picker{grid-column:1/-1;grid-row:2}.walkthrough-canvas{height:480px}}
-@media(max-width:900px) and (hover:none) and (pointer:coarse){.touch-walk-controls{display:flex}.walkthrough-canvas canvas{touch-action:none}.walkthrough-canvas{touch-action:pan-y}}
+@media(max-width:900px) and (hover:none) and (pointer:coarse){.touch-walk-controls{display:flex}.walkthrough-look{display:none}.walkthrough-canvas canvas{touch-action:none}.walkthrough-canvas{touch-action:pan-y}}
 @media(max-width:640px){.model-heading{display:block}.model-heading>p{margin-top:20px}.walkthrough-toolbar{align-items:flex-start;flex-direction:column}.walkthrough-canvas{height:430px}.walkthrough-controls{grid-template-columns:1fr;padding:15px}.room-picker{grid-column:auto;grid-row:auto}.walkthrough-exit{justify-content:center}.walkthrough-status{font-size:7px}}
 
 
