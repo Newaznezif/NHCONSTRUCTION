@@ -384,8 +384,8 @@ const translateSite = (language, phrase) => siteTranslations[language]?.[phrase]
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [language, setLanguage] = useState('en')
-  useEffect(() => { document.documentElement.lang = language }, [language])
+  const [language, setLanguage] = useState(() => localStorage.getItem('nc-site-language') || 'en')
+  useEffect(() => { document.documentElement.lang = language; localStorage.setItem('nc-site-language', language) }, [language])
   const [darkMode, setDarkMode] = useState(false)
   const t = uiText[language]
   const tr = (phrase) => translateSite(language, phrase)
