@@ -5,9 +5,9 @@ import { PointerLockControls } from 'three/addons/controls/PointerLockControls.j
 import { ArrowUpRight, ArrowRight, Menu, X, Sun, Moon, Building2, HardHat, Ruler, ShieldCheck, MapPin, Phone, Mail, Clock3, CheckCircle2, Droplets, Truck, GraduationCap, Leaf, FileText, Users, BriefcaseBusiness } from 'lucide-react'
 
 const HERO_VIDEOS = [
+  'https://raw.githubusercontent.com/Newaznezif/NHCONSTRUCTION/main/8964731-uhd_3840_2160_25fps.mp4',
   'https://raw.githubusercontent.com/Newaznezif/NHCONSTRUCTION/main/12351374_3840_2160_30fps.mp4',
   'https://raw.githubusercontent.com/Newaznezif/NHCONSTRUCTION/main/6164052-hd_1920_1080_30fps.mp4',
-  'https://raw.githubusercontent.com/Newaznezif/NHCONSTRUCTION/main/8964731-uhd_3840_2160_25fps.mp4',
 ]
 
 const services = [
